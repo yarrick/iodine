@@ -245,3 +245,27 @@ if libcheck.found()
     ))
   endforeach
 endif
+
+install_data('README.md',
+  install_dir: docdir,
+  install_tag: 'doc',
+)
+os_readme = 'README-@0@.txt'.format(host_machine.system())
+if fs.exists(os_readme)
+  install_data(os_readme,
+    install_dir: docdir,
+    install_tag: 'doc',
+  )
+endif
+
+py3 = import('python').find_installation()
+run_target('package',
+  command: [
+    py3,
+    files('misc/package.py'),
+    meson.project_version(),
+    host_machine.system(),
+    host_machine.cpu_family(),
+  ]
+)
+
