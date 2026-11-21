@@ -106,6 +106,11 @@ foreach func : optional_functions
 endforeach
 
 cdata.set10('HAVE_FD_CLOEXEC', cc.has_header_symbol('fcntl.h', 'FD_CLOEXEC'))
+if not cc.has_header_symbol(
+    host_machine.system() == 'windows' ? 'ws2tcpip.h' : 'netdb.h',
+    'AI_ADDRCONFIG', args: '-D_GNU_SOURCE')
+  cdata.set('AI_ADDRCONFIG', 0)
+endif
 cdata.set10('HAVE_NORETURN_ATTR', cc.has_function_attribute('noreturn'))
 
 cdata.set10('HAVE_PROGNAME', cc.links('''
