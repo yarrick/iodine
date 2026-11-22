@@ -67,6 +67,14 @@ jobs:
     - name: build
       working-directory: build-android
       run: ninja
+    - name: package
+      working-directory: build-android
+      run: ninja package
+    - name: upload package
+      uses: actions/upload-artifact@v7
+      with:
+        path: build-android/iodine-*.zip
+        archive: false
 
   build-windows:
 
@@ -79,7 +87,10 @@ jobs:
     - name: install deps
       run: sudo apt install meson ninja-build mingw-w64 mingw-w64-tools libz-mingw-w64-dev
     - name: meson setup
-      run: meson setup build-windows --cross-file .github/ubuntu-windows-x86_64.ini
+      run: >-
+        meson setup build-windows
+        --cross-file .github/ubuntu-windows-x86_64.ini
+        --prefix=/ -Dbindir=bin -Dsbindir=bin -Ddocdir=doc -Dwerror=true
     - name: build
       working-directory: build-windows
       run: ninja

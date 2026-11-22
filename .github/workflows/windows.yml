@@ -19,16 +19,19 @@ jobs:
             runner: windows-latest
             msystem: UCRT64
             pkg_prefix: mingw-w64-ucrt-x86_64
+            package: false
 
           - name: x86_64 Clang (CLANG64)
             runner: windows-latest
             msystem: CLANG64
             pkg_prefix: mingw-w64-clang-x86_64
+            package: true
 
           - name: ARM64 Clang (CLANGARM64)
             runner: windows-11-arm
             msystem: CLANGARM64
             pkg_prefix: mingw-w64-clang-aarch64
+            package: true
 
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
@@ -49,7 +52,9 @@ jobs:
           ${{ matrix.pkg_prefix }}-meson
           ${{ matrix.pkg_prefix }}-check
     - name: meson setup
-      run: meson setup build
+      run: >-
+        meson setup build
+        --prefix=C:/ -Dbindir=bin -Dsbindir=bin -Ddocdir=doc
     - name: build
       working-directory: build
       run: ninja
@@ -62,3 +67,13 @@ jobs:
     - name: run tests
       working-directory: build
       run: ninja test
+    - name: package
+      if: matrix.package
+      working-directory: build
+      run: ninja package
+    - name: upload package
+      if: matrix.package
+      uses: actions/upload-artifact@v7
+      with:
+        path: build/iodine-*.zip
+        archive: false
