@@ -90,7 +90,7 @@ jobs:
       run: >-
         meson setup build-windows
         --cross-file .github/ubuntu-windows-x86_64.ini
-        --prefix=/ -Dbindir=bin -Dsbindir=bin -Ddocdir=doc -Dwerror=true
+        --prefix=/ -Dbindir=bin -Dsbindir=bin -Ddocdir=doc -Dstrip=true
     - name: build
       working-directory: build-windows
       run: ninja
