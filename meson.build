@@ -81,8 +81,8 @@ if host_machine.system() == 'windows'
   endif
 endif
 
-cdata.set10('CAN_DETACH',
-            not ['android', 'windows'].contains(host_machine.system()))
+unixy = not ['android', 'windows'].contains(host_machine.system())
+cdata.set10('CAN_DETACH', unixy)
 
 optional_functions = [
   'CheckTokenMembership',
@@ -196,20 +196,22 @@ iodined = executable('iodined',
 )
 package_deps += [iodine, iodined]
 
-man_conf = configuration_data()
-man_desc = fs.read('man/desc_and_common_options.roff')
-man_conf.set('DESC_AND_COMMON_OPTIONS', man_desc)
-man_example = fs.read('man/examples_and_security.roff')
-man_conf.set('EXAMPLES_SECURITY', man_example)
-foreach page : ['iodine', 'iodined']
-  configure_file(
-    input: 'man/@0@.8.in'.format(page),
-    output: '@0@.8'.format(page),
-    configuration: man_conf,
-    install: true,
-    install_dir: get_option('mandir') / 'man8',
-  )
-endforeach
+if unixy
+  man_conf = configuration_data()
+  man_desc = fs.read('man/desc_and_common_options.roff')
+  man_conf.set('DESC_AND_COMMON_OPTIONS', man_desc)
+  man_example = fs.read('man/examples_and_security.roff')
+  man_conf.set('EXAMPLES_SECURITY', man_example)
+  foreach page : ['iodine', 'iodined']
+    configure_file(
+      input: 'man/@0@.8.in'.format(page),
+      output: '@0@.8'.format(page),
+      configuration: man_conf,
+      install: true,
+      install_dir: get_option('mandir') / 'man8',
+    )
+  endforeach
+endif
 
 install_data('README.md', install_dir: docdir)
 if host_machine.system() == 'windows'
@@ -248,6 +250,12 @@ if libcheck.found()
   endforeach
 endif
 
+doc_suffix = unixy ? '' : '.txt'
+install_data('CHANGELOG', 'LICENSE',
+  rename: ['CHANGELOG' + doc_suffix, 'LICENSE' + doc_suffix],
+  install_dir: docdir,
+  install_tag: 'doc',
+)
 install_data('README.md',
   install_dir: docdir,
   install_tag: 'doc',
