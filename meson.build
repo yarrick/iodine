@@ -25,6 +25,7 @@ endif
 zlib = dependency('zlib')
 commondeps = [zlib]
 serverdeps = []
+package_deps = []
 
 cdata.set10('@0@'.format(host_machine.system().to_upper()), true)
 if host_machine.system() == 'linux'
@@ -61,7 +62,7 @@ if host_machine.system() == 'windows'
   commondeps += cc.find_library('ws2_32', required: true)
   commondeps += cc.find_library('iphlpapi', required: true)
   target_dir = get_option('bindir')
-  fs.copyfile(
+  package_deps += fs.copyfile(
     'wintun/bin' / host_machine.cpu_family() / 'wintun.dll',
     install:true,
     install_dir: target_dir,
@@ -71,7 +72,7 @@ if host_machine.system() == 'windows'
   if zdir != ''
     zlib_dll = zdir / 'bin' / 'zlib1.dll'
     if fs.exists(zlib_dll)
-      fs.copyfile(
+      package_deps += fs.copyfile(
         zlib_dll,
         install:true,
         install_dir: target_dir,
@@ -169,7 +170,7 @@ foreach d : serverdeps
   endif
 endforeach
 
-executable('iodine',
+iodine = executable('iodine',
   sources: client,
   c_args: '-DUSED_LIBS="@0@"'.format(', '.join(client_usage)),
   link_with: libcommon,
@@ -184,7 +185,7 @@ libserver = static_library(
   include_directories: includes,
 )
 
-executable('iodined',
+iodined = executable('iodined',
   sources: files('src/iodined.c'),
   c_args: '-DUSED_LIBS="@0@"'.format(', '.join(server_usage)),
   link_with: [libcommon, libserver],
@@ -193,6 +194,7 @@ executable('iodined',
   install: true,
   install_dir: target_dir,
 )
+package_deps += [iodine, iodined]
 
 man_conf = configuration_data()
 man_desc = fs.read('man/desc_and_common_options.roff')
@@ -266,6 +268,7 @@ run_target('package',
     meson.project_version(),
     host_machine.system(),
     host_machine.cpu_family(),
-  ]
+  ],
+  depends: package_deps,
 )
 
