@@ -501,12 +501,10 @@ do_confine(unsigned int privs)
 		return false;
 
 #if HAVE_LANDLOCK
-	if (confine_landlock(privs))
-		confined = true;
+	confined |= confine_landlock(privs);
 #endif
 #if HAVE_SECCOMP
-	if (confine_seccomp(privs))
-		confined = true;
+	confined |= confine_seccomp(privs);
 #endif
 	return confined;
 }
