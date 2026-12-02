@@ -6,30 +6,43 @@ iodine - https://code.kryo.se/iodine
 CHANGES:
 
 master:
-	- Added Haiku support, tested on R1/beta 6.
-	- Support for reading packet destination IP added on Windows.
-	- Downstream fragment autoprobe target size lowered from 1536
-	  to 1184. This is faster since it avoids packets that will
-	  always exceed 1500 bytes in size.
-	- Extra test targets added:
+	- Platform changes
+	  * Added Haiku support, tested on R1/beta 6.
+	  * Added DragonFly BSD support, tested on v6.4.2.
+	  * Support for reading packet destination IP added on Windows.
+	  * Android API version bumped to 24 (7.0 release from 2016).
+	  * Windows localhost UDP port used for incoming tunnel packets
+	    (to allow multiplexed reads) is now chosen dynamically.
+	- Functional changes
+	  * Downstream fragment autoprobe target size lowered from 1536
+	    to 1184. This is faster since it avoids packets that will
+	    always exceed 1500 bytes in size.
+	  * Source IP address set to original destination address when sending
+	    replies in iodined (not yet supported on Windows).
+	  * Changed pidfile to be written after detach so it includes the
+	    pid of the background process.
+	  * Replies to forwarded queries are now sent as-is to client
+	    (instead of being decoded and then re-encoded).
+	  * Tunnel packets received during client handshake (like mDNS) are
+	    dropped before tunneling starts.
+	  * Server now responds to ns/www.topdomain AAAA queries over IPv6,
+	    and returns NOERROR + SOA when address is not known.
+	- Security hardening
+	  * Added pledge(2) on OpenBSD (with 'stdio inet' promises).
+	  * Added landlock(7) on Linux, disallowing filesystem and TCP usage.
+	  * Added optional libseccomp support on Linux to block unused syscalls.
+	- Build and packaging updates
+	  * Added meson option for setting max number of users, and for
+	    controlling if unit tests should be built (default is auto).
+	  * Add zlib subproject, downloaded and compiled on demand.
+	  * Added bash completion helpers.
+	- New test build targets
 	  * tun_bench which exercises tun device setup and packet I/O
 	    (needs privileges and ping3 python module).
 	  * test_server which tests the external IP lookup, standard DNS
 	    response and version/login checks (needs dnspython module).
 	  * fuzz_server for use with AFL++ or similar, with inputs
 	    provided in tests/fuzz/server_input.
-	- Source IP address set to original destination address when sending
-	  replies in iodined (not yet supported on Windows).
-	- Added meson option for setting max number of users, and for
-	  controlling if unit tests should be built (default is auto).
-	- Changed pidfile to be written after detach so it includes the
-	  pid of the background process.
-	- Android API version bumped to 24 (7.0 release from 2016).
-	- Added pledge(2) on OpenBSD (with stdio inet promises).
-	- Added landlock(7) on Linux, disallowing filesystem and TCP usage.
-	- Added optional libseccomp support on Linux to block unneeded syscalls.
-    - Added bash completion helpers.
-    - Added support for DragonFly BSD, tested on v6.4.2.
 
 2026-11-15: 0.9.1 "Caps Lock"
 	- Fixed parsing of -z flag (SELinux context) for iodine client.
