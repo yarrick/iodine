@@ -186,7 +186,9 @@ common_sources = files(
 
 if host_machine.system() == 'windows'
   common_sources += files('src/tun_windows.c')
-  wintun_dll = files('wintun/bin' / host_machine.cpu_family() / 'wintun.dll')
+  wintun_sp = subproject('wintun')
+  commondeps += dependency('wintun')
+  wintun_dll = wintun_sp.get_variable('wintun_dll')
   package_deps += fs.copyfile(
     wintun_dll,
     install: true,

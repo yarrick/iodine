@@ -1,4 +1,5 @@
 .*swp
 subprojects/.wraplock
 subprojects/packagecache
+subprojects/wintun
 subprojects/zlib-*

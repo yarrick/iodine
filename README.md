@@ -384,7 +384,7 @@ PORTABILITY
 iodine has been tested on Linux (arm, ia64, x86, AMD64 and SPARC64), FreeBSD
 (ia64, x86), OpenBSD (x86), NetBSD (x86), macOS (arm64, ppc and x86, with
 utun or <https://tuntaposx.sourceforge.net/> for older versions),
-Haiku and Windows (with included wintun driver, see README-windows.txt).
+Haiku and Windows (using wintun driver, see README-windows.txt).
 It runs on rooted Android devices (see details in README-android.txt).
 The build system supports cross compilation (examples at
 <https://github.com/yarrick/iodine/actions>). It should be easy to port

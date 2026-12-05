@@ -34,7 +34,8 @@ master:
 	- Build and packaging updates
 	  * Added meson option for setting max number of users, and for
 	    controlling if unit tests should be built (default is auto).
-	  * Add zlib subproject, downloaded and compiled on demand.
+	  * Added zlib subproject, downloaded and compiled on demand.
+	  * Wintun moved to subproject downloaded on demand.
 	  * Added bash completion helpers.
 	- New test build targets
 	  * tun_bench which exercises tun device setup and packet I/O
