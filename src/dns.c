@@ -505,6 +505,9 @@ decode_question(struct dns_msg *q, qr_t qr, char *packet, size_t packetlen, char
 	q->rcode = header->rcode;
 	q->rtype = 0;
 	q->edns0 = false;
+	q->aa = header->aa != 0;
+	q->rd = header->rd != 0;
+	q->ra = header->ra != 0;
 
 	if (ppos)
 		*ppos = data;

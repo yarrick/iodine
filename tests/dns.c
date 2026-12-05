@@ -126,6 +126,9 @@ START_TEST(test_decode_query)
 	dns_decode_query(&q, query_packet, len);
 	ck_assert_uint_eq(q.id, 1337);
 	ck_assert_uint_eq(q.type, T_NULL);
+	ck_assert(!q.aa);
+	ck_assert(q.rd);
+	ck_assert(!q.ra);
 	domain = strstr(q.name, topdomain);
 	len = sizeof(buf);
 	unpack_data(buf, len, &(q.name[1]), (int) (domain - q.name) - 1, enc);
@@ -176,6 +179,9 @@ START_TEST(test_decode_response)
 	ck_assert_str_eq(msgData, buf);
 	ck_assert_uint_eq(q.id, 0x0539);
 	ck_assert_uint_eq(q.rtype, T_NULL);
+	ck_assert(q.aa);
+	ck_assert(!q.rd);
+	ck_assert(!q.ra);
 }
 END_TEST
 

@@ -48,6 +48,9 @@ struct dns_msg {
 	struct udp_addr address2;
 	unsigned short id2;
 	bool edns0;
+	bool aa;
+	bool rd;
+	bool ra;
 };
 
 #define T_PRIVATE 65399
