@@ -35,7 +35,7 @@ if docdir == ''
         docdir = get_option('datadir') / 'doc' / 'iodine'
 endif
 
-zlib = dependency('zlib')
+zlib = dependency('zlib', default_options: ['default_library=static'])
 commondeps = []
 serverdeps = []
 package_deps = []
