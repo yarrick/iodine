@@ -8,6 +8,7 @@ arch_map = {
 }
 wintun_arch = arch_map[host_machine.cpu_family()]
 wintun_dll = files('bin' / wintun_arch / 'wintun.dll')
+wintun_license = files('LICENSE.txt')
 
 wintun_dep = declare_dependency(
   include_directories: include_directories('include', is_system: true),

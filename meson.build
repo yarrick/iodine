@@ -187,6 +187,12 @@ if host_machine.system() == 'windows'
     install_dir: target_dir,
     install_tag: 'runtime',
   )
+  install_data(
+    wintun_sp.get_variable('wintun_license'),
+    rename: 'LICENSE-wintun.txt',
+    install_dir: docdir,
+    install_tag: 'doc',
+  )
 else
   common_sources += files('src/tun_unix.c')
   cdata.set_quoted('LINUX_TUN_DEV_PATH',
