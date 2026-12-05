@@ -21,7 +21,7 @@
 
 #include "common.h"
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include "windows_dns.h"
 #include <winsock2.h>
 #else

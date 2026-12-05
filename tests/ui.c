@@ -25,7 +25,7 @@
 #include "src/ui.h"
 #include "test_main.h"
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <windows.h>
 
 static const char *mock_input_str = NULL;
@@ -72,7 +72,7 @@ static struct tuple {
 	{ "banana\n",					"banana"},
 	{ "my pass word\n",				"my pass word"},
 	{ "12345678901234567890\n",			"123456789012345"},
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	/* Windows has to process character by character for them to not show,
 	 * verify that erasing works as expected. */
 	{ "secrret\b\b\bet123\n",			"secret123"},

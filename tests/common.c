@@ -24,7 +24,7 @@
 #include <ctype.h>
 #include <locale.h>
 #include <stdio.h>
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include "src/windows_dns.h"
 #else
 #include <sys/socket.h>

@@ -41,7 +41,7 @@ serverdeps = []
 package_deps = []
 
 header_args = []
-cdata.set10(host_machine.system().to_upper(), true)
+cdata.set10('OS_@0@'.format(host_machine.system()).to_upper(), true)
 if host_machine.system() == 'linux'
   header_args = ['-D_GNU_SOURCE']
   selinux = dependency('libselinux', required: get_option('selinux'))
@@ -57,7 +57,7 @@ if host_machine.system() == 'linux'
   cdata.set10('HAVE_SECCOMP', seccomp.found())
   commondeps += seccomp
 elif host_machine.system() == 'android'
-  cdata.set10('LINUX', true)
+  cdata.set10('OS_LINUX', true)
 elif host_machine.system() == 'darwin'
   add_project_arguments('-D__APPLE_USE_RFC_3542', language: 'c')
   add_project_arguments('-DBIND_8_COMPAT', language: 'c')

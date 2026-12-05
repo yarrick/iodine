@@ -20,7 +20,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <winsock2.h>
 #include <mswsock.h>
 #include <windows.h>
@@ -90,7 +90,7 @@ open_udp_opt(struct net_addr *addr, int v6only)
 #endif
 	}
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	if (wsa_recvmsg == NULL) {
 		GUID guid = WSAID_WSARECVMSG;
 		DWORD bytes = 0;
@@ -124,7 +124,7 @@ open_udp_from_host(char *host, int port, int addr_family, int flags)
 void
 close_udp(sock_t fd)
 {
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	closesocket(fd);
 #else
 	close(fd);
@@ -171,7 +171,7 @@ read_udp(sock_t fd, char *packet, size_t packetlen, struct udp_addr *addr)
 	struct cmsghdr *cmsg;
 
 	memset(control, 0, sizeof(control));
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 	struct msghdr msg;
 	struct iovec iov;
 
@@ -212,7 +212,7 @@ read_udp(sock_t fd, char *packet, size_t packetlen, struct udp_addr *addr)
 	} else {
 		r = -1;
 	}
-#endif /* !WINDOWS */
+#endif /* !OS_WINDOWS */
 	if (r < 0) {
 		warn("read_udp");
 		return r;
@@ -256,7 +256,7 @@ int
 send_udp(sock_t fd, const char *packet, size_t packetlen, struct udp_addr *addr)
 {
 	int r;
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 	char control[CMSG_SPACE(sizeof (struct in6_pktinfo))];
 	struct msghdr msg;
 	struct iovec iov;
@@ -303,7 +303,7 @@ send_udp(sock_t fd, const char *packet, size_t packetlen, struct udp_addr *addr)
 	}
 #else
 	r = sendto(fd, packet, packetlen, 0, (struct sockaddr *) &addr->remote.addr, addr->remote.addrlen);
-#endif /* !WINDOWS */
+#endif /* !OS_WINDOWS */
 	if (r < 0) {
 		warn("send_udp");
 	}

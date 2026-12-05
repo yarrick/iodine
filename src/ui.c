@@ -19,7 +19,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <conio.h>
 #else
 #include <termios.h>
@@ -28,7 +28,7 @@
 #include "compat.h"
 #include "ui.h"
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 static int (*ui_getch)(void) = getch;
 
 void
@@ -91,7 +91,7 @@ ui_log_partial(const char *fmt, ...)
 void
 ui_read_password(char *buf, size_t len)
 {
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	size_t idx = 0;
 	size_t typed = 0;
 

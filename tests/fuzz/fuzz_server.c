@@ -21,7 +21,7 @@
 #include <string.h>
 #include <time.h>
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #else

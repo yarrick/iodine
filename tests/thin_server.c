@@ -6,7 +6,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
@@ -66,7 +66,7 @@ print_sockaddr(struct sockaddr *sa)
 static void
 list_local_addrs(void (*cb)(struct sockaddr *))
 {
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	ULONG buflen = 32768;
 	PIP_ADAPTER_ADDRESSES addrs = malloc(buflen);
 	if (addrs && GetAdaptersAddresses(AF_UNSPEC, 0, NULL, addrs, &buflen) == NO_ERROR) {

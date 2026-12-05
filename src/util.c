@@ -19,7 +19,7 @@
 #include <stdlib.h>
 #include "config.h"
 #include "compat.h"
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <iphlpapi.h>
 #endif
 #include "util.h"
@@ -29,10 +29,10 @@ get_resolvconf_addr(void)
 {
 	static char addr[257];
 	char *rv = NULL;
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 	char buf[257];
 	FILE *fp;
-#ifdef ANDROID
+#ifdef OS_ANDROID
 	fp = popen("getprop net.dns1", "r");
 	if (fp == NULL)
 		err(1, "getprop net.dns1 failed");
@@ -54,7 +54,7 @@ get_resolvconf_addr(void)
 
 	fclose(fp);
 #endif
-#else /* !WINDOWS */
+#else /* !OS_WINDOWS */
 	FIXED_INFO  *fixed_info;
 	ULONG       buflen;
 	DWORD       ret;

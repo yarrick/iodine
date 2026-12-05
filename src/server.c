@@ -34,7 +34,7 @@
 #include "sock.h"
 #include "ui.h"
 
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <netinet/in_systm.h>

@@ -21,7 +21,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include "src/windows_dns.h"
 #else
 #include <sys/socket.h>

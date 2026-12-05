@@ -25,7 +25,7 @@
 #include "config.h"
 #include "common.h"
 
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 #include <arpa/nameser.h>
 #endif
 

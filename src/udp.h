@@ -22,7 +22,7 @@
 #include "common.h"
 #include "sock.h"
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include "windows_dns.h"
 #else
 #include <sys/types.h>

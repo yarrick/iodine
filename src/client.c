@@ -25,7 +25,7 @@
 #include <time.h>
 
 #include "config.h"
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #endif

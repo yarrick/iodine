@@ -24,7 +24,7 @@
 
 #include "config.h"
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <winsock2.h>
 #include <windows.h>
 #else
@@ -54,7 +54,7 @@ format_addr(struct net_addr *addr)
 	static char dst[INET6_ADDRSTRLEN + 1];
 	struct sockaddr_storage *sockaddr = &addr->addr;
 	socklen_t sockaddr_len = addr->addrlen;
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	int wsa_error = WSAGetLastError();
 #endif
 
@@ -78,7 +78,7 @@ format_addr(struct net_addr *addr)
 	} else {
 		dst[0] = '?';
 	}
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	if (WSAGetLastError() == 0) {
 		WSASetLastError(wsa_error);
 	}

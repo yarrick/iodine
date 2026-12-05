@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include "src/windows_dns.h"
 #include <ws2def.h>
 #else

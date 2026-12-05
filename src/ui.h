@@ -40,7 +40,7 @@ void ui_log(const char *fmt, ...) PRINTF_ATTR(1,2);
 void ui_log_partial(const char *fmt, ...) PRINTF_ATTR(1,2);
 
 void ui_read_password(char*, size_t);
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 void ui_test_set_getch_fn(int (*getch_fn)(void));
 #endif
 

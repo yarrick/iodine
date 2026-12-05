@@ -18,7 +18,7 @@
 #include "config.h"
 
 #include <sys/types.h>
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 #include <sys/socket.h>
 #include <netinet/in.h>
 #endif

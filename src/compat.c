@@ -27,7 +27,7 @@ char *__progname = "?";
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include "windows_dns.h"
 #include <winsock2.h>
 
@@ -57,7 +57,7 @@ progname_init(char *arg)
 void
 network_init(void)
 {
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	WSAStartup(req_version, &wsa_data);
 #endif
 }
@@ -68,7 +68,7 @@ vwarn(const char *fmt, va_list list)
 {
 	fprintf(stderr, "%s: ", __progname);
 	if (fmt) vfprintf(stderr, fmt, list);
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	if (errno == 0) {
 		fprintf(stderr, ": WSA error %d\n", WSAGetLastError());
 	} else

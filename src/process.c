@@ -27,7 +27,7 @@
 #include "ui.h"
 #include "process.h"
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <windows.h>
 #endif
 #if HAVE_SYSLOG
@@ -175,7 +175,7 @@ do_pidfile(char *pidfile)
 {
 	int fd;
 	FILE *file;
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	BY_HANDLE_FILE_INFORMATION fileInfo;
 	HANDLE hFile = CreateFileA(
 		pidfile,

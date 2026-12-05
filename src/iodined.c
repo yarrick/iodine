@@ -30,7 +30,7 @@
 #include "process.h"
 #include "server.h"
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include "windows_dns.h"
 #else
 #include <arpa/inet.h>

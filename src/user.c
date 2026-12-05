@@ -23,7 +23,7 @@
 
 #include "config.h"
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <winsock2.h>
 #else
 #include <netinet/in.h>

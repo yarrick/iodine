@@ -19,7 +19,7 @@
 
 #include <fcntl.h>
 #include <string.h>
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <winsock2.h>
 #else
 #include <sys/select.h>

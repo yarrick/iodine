@@ -28,7 +28,7 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <sys/stat.h>
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 #include <sys/wait.h>
 #endif
 #if HAVE_SECCOMP
@@ -63,7 +63,7 @@ START_TEST(test_pidfile_writes_pid)
 }
 END_TEST
 
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 START_TEST(test_pidfile_rejects_symlink)
 {
 	char link[64], target[64];
@@ -195,7 +195,7 @@ test_create(void)
 
 	tc = tcase_create("Process");
 	tcase_add_test(tc, test_pidfile_writes_pid);
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 	tcase_add_test(tc, test_pidfile_rejects_symlink);
 #endif
 #if HAVE_PLEDGE

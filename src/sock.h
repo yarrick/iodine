@@ -23,7 +23,7 @@
 
 #include "config.h"
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <winsock2.h>
 typedef SOCKET sock_t;
 #define INVALID_SOCK INVALID_SOCKET

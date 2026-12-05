@@ -26,7 +26,7 @@
 
 #include "config.h"
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include "windows_dns.h"
 #else
 #include <netdb.h>

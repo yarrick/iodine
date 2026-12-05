@@ -34,7 +34,7 @@
 #include "compat.h"
 #include "ui.h"
 
-#ifdef DARWIN
+#ifdef OS_DARWIN
 #include <ctype.h>
 #include <sys/kern_control.h>
 #include <sys/sys_domain.h>
@@ -44,12 +44,12 @@
 #include <netinet/ip.h>
 #endif
 
-#if !defined(LINUX) && !defined(HAIKU)
+#if !defined(OS_LINUX) && !defined(OS_HAIKU)
 #include <sys/sockio.h>
 #include <net/route.h>
 #include <net/if_dl.h>
 #include <netinet/in_var.h>
-#elif defined(HAIKU)
+#elif defined(OS_HAIKU)
 #include <sys/sockio.h>
 #endif
 
@@ -61,7 +61,7 @@
 
 static char if_name[250];
 
-#ifdef LINUX
+#ifdef OS_LINUX
 
 #include <linux/if_tun.h>
 
@@ -120,7 +120,7 @@ open_tun(const char *tun_device)
 
 #else /* BSD and friends */
 
-#ifdef DARWIN
+#ifdef OS_DARWIN
 
 /* Extract the device number from the name, if given. The value returned will
  * be suitable for sockaddr_ctl.sc_unit, which means 0 for auto-assign, or
@@ -229,7 +229,7 @@ open_tun(const char *tun_device)
 	char tun_name[50];
 
 	if (tun_device != NULL) {
-#ifdef DARWIN
+#ifdef OS_DARWIN
 		if (!strncmp(tun_device, "utun", 4)) {
 			tun_fd = open_utun(tun_device);
 			if (tun_fd != INVALID_SOCK) {
@@ -265,7 +265,7 @@ open_tun(const char *tun_device)
 				break;
 		}
 
-#ifdef DARWIN
+#ifdef OS_DARWIN
 		ui_log("No tun devices found, trying utun\n");
 		for (i = 0; i < TUN_MAX_TRY; i++) {
 			snprintf(tun_name, sizeof(tun_name), "utun%d", i);
@@ -294,10 +294,10 @@ close_tun(sock_t tun_fd)
 static int
 tun_uses_header(void)
 {
-#if defined (DARWIN)
+#if defined (OS_DARWIN)
 	/* Darwin tun has no header, Darwin utun does */
 	return !strncmp(if_name, "utun", 4);
-#elif defined(LINUX) || defined(OPENBSD)
+#elif defined(OS_LINUX) || defined(OS_OPENBSD)
 	return 1;
 #else
 	/* FreeBSD/DragonFlyBSD/NetBSD/Haiku has no header */
@@ -312,14 +312,14 @@ write_tun(sock_t tun_fd, char *data, size_t len)
 		data += 4;
 		len -= 4;
 	} else {
-#ifdef LINUX
+#ifdef OS_LINUX
 		// Linux prefixes with 32 bits ethertype
 		// 0x0800 for IPv4, 0x86DD for IPv6
 		data[0] = 0x00;
 		data[1] = 0x00;
 		data[2] = 0x08;
 		data[3] = 0x00;
-#else /* OPENBSD and DARWIN(utun) */
+#else /* OS_OPENBSD and OS_DARWIN(utun) */
 		// BSDs prefix with 32 bits address family
 		// AF_INET for IPv4, AF_INET6 for IPv6
 		data[0] = 0x00;
@@ -354,7 +354,7 @@ read_tun(sock_t tun_fd, char *buf, size_t len)
 	}
 }
 
-#if !defined(LINUX) && !defined(HAIKU)
+#if !defined(OS_LINUX) && !defined(OS_HAIKU)
 static int
 tun_add_route(struct sockaddr_in *localaddr, struct sockaddr_in *maskaddr)
 {
@@ -426,9 +426,9 @@ tun_setip(const struct in_addr *ip, const struct in_addr *peer_ip, int netbits)
 {
 	int sock;
 	struct sockaddr_in localaddr, peeraddr, maskaddr;
-#if LINUX
+#ifdef OS_LINUX
 	struct ifreq ifr;
-#elif HAIKU
+#elif defined(OS_HAIKU)
 	char cmd[512];
 	char local_str[INET_ADDRSTRLEN];
 	char peer_str[INET_ADDRSTRLEN];
@@ -453,7 +453,7 @@ tun_setip(const struct in_addr *ip, const struct in_addr *peer_ip, int netbits)
 		return 1;
 	}
 
-#if HAIKU
+#ifdef OS_HAIKU
 	(void)sock;
 	inet_ntop(AF_INET, &localaddr.sin_addr, local_str, sizeof(local_str));
 	inet_ntop(AF_INET, &peeraddr.sin_addr, peer_str, sizeof(peer_str));
@@ -479,7 +479,7 @@ tun_setip(const struct in_addr *ip, const struct in_addr *peer_ip, int netbits)
 		return 1;
 	}
 
-#if LINUX
+#ifdef OS_LINUX
 	memset(&ifr, 0, sizeof(ifr));
 	strlcpy(ifr.ifr_name, if_name, IFNAMSIZ);
 
@@ -586,7 +586,7 @@ void
 tun_flush_rx(sock_t tun_fd)
 {
 	(void)tun_fd;
-#ifndef HAIKU
+#ifndef OS_HAIKU
 	ssize_t len;
 	char buffer[4096];
 

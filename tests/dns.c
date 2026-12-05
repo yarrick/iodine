@@ -23,7 +23,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <sys/types.h>
-#ifndef WINDOWS
+#ifndef OS_WINDOWS
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <netinet/in.h>

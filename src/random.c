@@ -26,7 +26,7 @@
 #include <sys/random.h>
 #endif
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 #include <windows.h>
 #include <wincrypt.h>
 #endif
@@ -44,7 +44,7 @@ secure_random(void *buf, size_t len)
 {
 	unsigned char *p = (unsigned char *) buf;
 
-#ifdef WINDOWS
+#ifdef OS_WINDOWS
 	{
 		HCRYPTPROV prov = 0;
 		if (CryptAcquireContext(&prov, NULL, NULL,
