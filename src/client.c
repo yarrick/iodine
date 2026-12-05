@@ -1242,12 +1242,11 @@ handshake_login(sock_t dns_fd, uint32_t seed)
 }
 
 static int
-handshake_raw_udp(sock_t dns_fd, uint32_t seed)
+handshake_raw_address(sock_t dns_fd)
 {
 	char get_ip[] = { 'i', b32_5to8(userid), 0 };
 	char in[4096];
 	int i;
-	int r;
 	int len;
 	int got_addr;
 
@@ -1292,6 +1291,16 @@ handshake_raw_udp(sock_t dns_fd, uint32_t seed)
 		ui_log("Failed to get raw server IP, will use DNS mode.\n");
 		return 0;
 	}
+	return 1;
+}
+
+static int
+handshake_raw_udp(sock_t dns_fd, uint32_t seed)
+{
+	int i;
+	int r;
+	int len;
+
 	ui_log_partial("Server is at %s, trying raw login: (skip with -r) ",
 		client_get_raw_addr());
 
@@ -1299,6 +1308,7 @@ handshake_raw_udp(sock_t dns_fd, uint32_t seed)
 	 * based on the old seed. If reply received,
 	 * switch to raw udp mode */
 	for (i = 0; running && i < 4; i++) {
+		char in[4096];
 		send_raw_udp_login(dns_fd, seed);
 
 		r = sock_select((i + 1) * 1000, NULL, dns_fd);
@@ -1957,7 +1967,7 @@ client_handshake(sock_t dns_fd, int raw_mode, int autodetect_frag_size, int frag
 		return r;
 	}
 
-	if (raw_mode && handshake_raw_udp(dns_fd, seed)) {
+	if (raw_mode && handshake_raw_address(dns_fd) && handshake_raw_udp(dns_fd, seed)) {
 		conn = CONN_RAW_UDP;
 		selecttimeout = 20;
 	} else {
