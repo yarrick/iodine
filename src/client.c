@@ -105,6 +105,7 @@ static long send_query_sendcnt = -1;
 static long send_query_recvcnt = 0;
 static int hostname_maxlen = 0xFF;
 static bool use_edns0 = true;
+static bool direct_server = false;
 
 void
 client_init(void)
@@ -114,6 +115,7 @@ client_init(void)
 	send_ping_soon = 1;	/* send ping immediately at startup */
 	conn = CONN_DNS_NULL;
 	use_edns0 = true;
+	direct_server = false;
 
 	secure_random(&chunkid, sizeof(chunkid));
 	chunkid_prev = 0;
@@ -554,6 +556,7 @@ handshake_waitdns(sock_t dns_fd, char *buf, int buflen, char cmd, int timeout)
 			log_dns_error(&q, 1);
 			return -2;
 		}
+		direct_server = (q.aa && !q.ra && !q.rd);
 		/* rv either 0 or >0, always NUL-terminate in the reserved byte. */
 		buf[rv] = '\0';
 		return rv;
@@ -1295,6 +1298,19 @@ handshake_raw_address(sock_t dns_fd)
 }
 
 static int
+find_raw_address(sock_t dns_fd)
+{
+	if (direct_server) {
+		ui_log("Detected direct connection to server\n");
+		memset(&raw_serv, 0, sizeof(raw_serv));
+		raw_serv.remote = nameserv;
+		return 1;
+	} else {
+		return handshake_raw_address(dns_fd);
+	}
+}
+
+static int
 handshake_raw_udp(sock_t dns_fd, uint32_t seed)
 {
 	int i;
@@ -1967,7 +1983,7 @@ client_handshake(sock_t dns_fd, int raw_mode, int autodetect_frag_size, int frag
 		return r;
 	}
 
-	if (raw_mode && handshake_raw_address(dns_fd) && handshake_raw_udp(dns_fd, seed)) {
+	if (raw_mode && find_raw_address(dns_fd) && handshake_raw_udp(dns_fd, seed)) {
 		conn = CONN_RAW_UDP;
 		selecttimeout = 20;
 		return 0;
