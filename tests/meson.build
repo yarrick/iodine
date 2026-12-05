@@ -78,18 +78,20 @@ run_target('tun_bench',
   depends: bench_deps,
 )
 test_server_deps = [thin_server]
-py3_dns = import('python').find_installation(modules: ['dns'], required: false)
-if meson.can_run_host_binaries() and py3_dns.found()
-  test('server',
-    py3_dns,
-    args: [
-      files('test_server.py'),
-      thin_server.full_path(),
-      host_machine.system(),
-      '--offline',
-    ],
-    depends: test_server_deps,
-  )
+if meson.can_run_host_binaries()
+  py3_dns = import('python').find_installation(modules: ['dns'], required: get_option('unit_tests'))
+  if py3_dns.found()
+    test('server',
+      py3_dns,
+      args: [
+        files('test_server.py'),
+        thin_server.full_path(),
+        host_machine.system(),
+        '--offline',
+      ],
+      depends: test_server_deps,
+    )
+  endif
 endif
 run_target('test_server',
   command: [

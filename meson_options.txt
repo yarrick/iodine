@@ -39,6 +39,6 @@ option(
 option(
   'unit_tests',
   type: 'feature',
-  description: 'Build unit tests (requires check)',
+  description: 'Build unit tests (requires check and dnspython)',
   value: 'auto',
 )
