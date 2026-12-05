@@ -104,7 +104,7 @@ get_addrs(char *host, int port, int addr_family, int flags,
 	int res;
 	char portnum[8];
 
-	if (out == NULL || max_out < 1) {
+	if (out == NULL || max_out < 1 || port < 0 || port > 65535) {
 		return -1;
 	}
 
