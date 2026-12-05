@@ -43,6 +43,8 @@ jobs:
         docker exec alpine apk add --no-cache
         gcc musl-dev linux-headers meson samurai pkgconf git
         zlib-dev check-dev libcap-ng-dev libseccomp-dev python3 py3-dnspython
+    - name: disable network
+      run: docker network disconnect bridge alpine
     - name: meson setup
       run: |
         docker exec alpine git config --global --add safe.directory /src
@@ -57,5 +59,7 @@ jobs:
         docker exec alpine ./build/iodined -v
     - name: test
       run: docker exec alpine ninja -C build test
+    - name: enable network
+      run: docker network connect bridge alpine
     - name: test_server
       run: docker exec alpine ninja -C build test_server
