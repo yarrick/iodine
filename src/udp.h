@@ -31,6 +31,7 @@
 
 sock_t open_udp(struct net_addr *addr);
 sock_t open_udp_opt(struct net_addr *addr, int v6only);
+sock_t open_udp_client(int addr_family);
 sock_t open_udp_from_host(char *host, int port, int addr_family, int flags);
 void close_udp(sock_t);
 

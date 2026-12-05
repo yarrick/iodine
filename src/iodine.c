@@ -359,10 +359,13 @@ main(int argc, char **argv)
 		retval = 1;
 		goto cleanup1;
 	}
-	if ((dns_fd = open_udp_from_host(NULL, 0, nameservaddr.addr.ss_family, AI_PASSIVE)) == INVALID_SOCK) {
+	if ((dns_fd = open_udp_client(nameservaddr.addr.ss_family)) == INVALID_SOCK) {
+		warn("socket");
 		retval = 1;
 		goto cleanup2;
 	}
+	ui_log("Opened IPv%d UDP socket\n",
+		nameservaddr.addr.ss_family == AF_INET6 ? 6 : 4);
 	if (rtable > 0)
 		sock_setrtable(dns_fd, rtable);
 

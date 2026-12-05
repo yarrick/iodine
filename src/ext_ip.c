@@ -56,7 +56,7 @@ get_external_ip(struct in_addr *ip)
 	if (get_addr("resolver1.opendns.com", DNS_PORT, AF_INET, 0, &addr))
 		return 1;
 
-	fd = open_udp_from_host(NULL, 0, AF_INET, AI_PASSIVE);
+	fd = open_udp_client(AF_INET);
 	if (fd == INVALID_SOCK) return 2;
 
 	for (attempt = 0; attempt < 3; attempt++) {

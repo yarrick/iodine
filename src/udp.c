@@ -47,29 +47,19 @@ open_udp(struct net_addr *addr)
 }
 
 sock_t
-open_udp_opt(struct net_addr *addr, int v6only)
+open_udp_client(int addr_family)
 {
-	struct sockaddr_storage *sockaddr = &addr->addr;
 	int flag;
 	sock_t fd;
 
-	if ((fd = socket(sockaddr->ss_family, SOCK_DGRAM, IPPROTO_UDP)) == INVALID_SOCK) {
-		err(1, "socket");
+	if ((fd = socket(addr_family, SOCK_DGRAM, IPPROTO_UDP)) == INVALID_SOCK) {
+		return INVALID_SOCK;
 	}
 
 	flag = 1;
-#if HAVE_SO_REUSEPORT
-	setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, (const void*) &flag, sizeof(flag));
-#endif
-	setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (const void*) &flag, sizeof(flag));
-
 	sock_set_close_on_exec(fd);
 
-	if (sockaddr->ss_family == AF_INET6 && v6only >= 0) {
-		setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, (const void*) &v6only, sizeof(v6only));
-	}
-
-	if (sockaddr->ss_family == AF_INET6) {
+	if (addr_family == AF_INET6) {
 #ifdef IPV6_RECVPKTINFO
 		setsockopt(fd, IPPROTO_IPV6, IPV6_RECVPKTINFO, (const void*) &flag, sizeof(flag));
 #endif
@@ -77,7 +67,7 @@ open_udp_opt(struct net_addr *addr, int v6only)
 		setsockopt(fd, IPPROTO_IPV6, IPV6_PKTINFO, (const void*) &flag, sizeof(flag));
 #endif
 	}
-	if (sockaddr->ss_family == AF_INET) {
+	if (addr_family == AF_INET) {
 #ifdef DSTADDR_SOCKOPT
 		/* To get destination address from each UDP datagram, see read_dns() */
 		setsockopt(fd, IPPROTO_IP, DSTADDR_SOCKOPT, (const void*) &flag, sizeof(flag));
@@ -99,6 +89,29 @@ open_udp_opt(struct net_addr *addr, int v6only)
 	}
 #endif
 
+	return fd;
+}
+
+sock_t
+open_udp_opt(struct net_addr *addr, int v6only)
+{
+	struct sockaddr_storage *sockaddr = &addr->addr;
+	int flag;
+	sock_t fd;
+
+	if ((fd = open_udp_client(sockaddr->ss_family)) == INVALID_SOCK) {
+		err(1, "socket");
+	}
+
+	flag = 1;
+#if HAVE_SO_REUSEPORT
+	setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, (const void*) &flag, sizeof(flag));
+#endif
+	setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (const void*) &flag, sizeof(flag));
+
+	if (sockaddr->ss_family == AF_INET6 && v6only >= 0) {
+		setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, (const void*) &v6only, sizeof(v6only));
+	}
 
 	if (bind(fd, (struct sockaddr*) sockaddr, addr->addrlen) < 0)
 		err(1, "bind() to %s", format_addr(addr));

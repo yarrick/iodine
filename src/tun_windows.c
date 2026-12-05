@@ -96,7 +96,7 @@ DWORD WINAPI
 tun_reader(LPVOID arg)
 {
 	struct tun_data *tun = arg;
-	sock_t sock = open_udp_from_host("127.0.0.1", 0, AF_INET, 0);
+	sock_t sock = open_udp_client(AF_INET);
 	HANDLE read_event = WintunGetReadWaitEvent(tun->session);
 
 	while(TRUE) {
