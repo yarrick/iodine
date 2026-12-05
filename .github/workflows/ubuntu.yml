@@ -63,7 +63,10 @@ jobs:
     - name: install deps
       run: sudo apt install meson ninja-build check
     - name: meson setup
-      run: meson setup build-android --cross-file .github/ubuntu-android-aarch64.ini
+      run: >-
+        meson setup build-android
+        --cross-file .github/ubuntu-android-aarch64.ini
+        --prefix=/ -Dbindir=bin -Dsbindir=bin -Ddocdir=doc -Dstrip=true
     - name: build
       working-directory: build-android
       run: ninja
