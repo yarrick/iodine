@@ -358,6 +358,73 @@ START_TEST(test_get_addr_err)
 }
 END_TEST
 
+START_TEST(test_get_addrs_single)
+{
+	struct net_addr addrs[4];
+	int n;
+
+	memset(addrs, 0, sizeof(addrs));
+	n = get_addrs("192.168.2.10", 53, AF_UNSPEC, 0, addrs, 4);
+	ck_assert_int_eq(n, 1);
+	ck_assert_int_eq(addrs[0].addr.ss_family, AF_INET);
+	ck_assert_int_eq(addrs[0].addrlen, sizeof(struct sockaddr_in));
+	ck_assert_str_eq(format_addr(&addrs[0]), "192.168.2.10");
+	ck_assert_int_eq(addrs[1].addrlen, 0);
+
+	memset(addrs, 0, sizeof(addrs));
+	n = get_addrs("2001:db8::1", 53, AF_UNSPEC, 0, addrs, 4);
+	ck_assert_int_eq(n, 1);
+	ck_assert_int_eq(addrs[0].addr.ss_family, AF_INET6);
+	ck_assert_int_eq(addrs[0].addrlen, sizeof(struct sockaddr_in6));
+	ck_assert_str_eq(format_addr(&addrs[0]), "2001:db8::1");
+	ck_assert_int_eq(addrs[1].addrlen, 0);
+}
+END_TEST
+
+START_TEST(test_get_addrs_multi)
+{
+	struct net_addr addrs[4];
+	int i, n;
+
+	memset(addrs, 0, sizeof(addrs));
+	n = get_addrs(NULL, 53, AF_UNSPEC, AI_PASSIVE, addrs, 4);
+	ck_assert_int_ge(n, 1);
+	ck_assert_int_le(n, 4);
+
+	for (i = 0; i < n; i++) {
+		if (addrs[i].addr.ss_family == AF_INET) {
+			struct sockaddr_in *v4 = (struct sockaddr_in *) &addrs[i].addr;
+			ck_assert_int_eq(addrs[i].addrlen, sizeof(struct sockaddr_in));
+			ck_assert_int_eq(v4->sin_port, htons(53));
+		} else {
+			struct sockaddr_in6 *v6 = (struct sockaddr_in6 *) &addrs[i].addr;
+			ck_assert_int_eq(addrs[i].addr.ss_family, AF_INET6);
+			ck_assert_int_eq(addrs[i].addrlen, sizeof(struct sockaddr_in6));
+			ck_assert_int_eq(v6->sin6_port, htons(53));
+		}
+	}
+
+	/* Verify max_out truncation does not write past limit */
+	memset(addrs, 0, sizeof(addrs));
+	n = get_addrs(NULL, 53, AF_UNSPEC, AI_PASSIVE, addrs, 1);
+	ck_assert_int_eq(n, 1);
+	ck_assert_int_gt(addrs[0].addrlen, 0);
+	ck_assert_int_eq(addrs[1].addrlen, 0);
+}
+END_TEST
+
+START_TEST(test_get_addrs_err)
+{
+	struct net_addr addrs[2];
+
+	ck_assert_int_eq(get_addrs("192.168.2.10", 53, AF_INET, 0, NULL, 2), -1);
+	ck_assert_int_eq(get_addrs("192.168.2.10", 53, AF_INET, 0, addrs, 0), -1);
+	ck_assert_int_eq(get_addrs("192.168.2.10", 53, AF_INET, 0, addrs, -1), -1);
+	ck_assert_int_eq(get_addrs("192.168.2.10", -1, AF_INET, 0, addrs, 2), -1);
+	ck_assert_int_eq(get_addrs("192.168.2.10", 53, AF_UNSPEC | 0xFFF, 0, addrs, 2), -1);
+}
+END_TEST
+
 START_TEST(test_ascii_tolower)
 {
     char *locale = setlocale(LC_CTYPE, "C");
@@ -387,6 +454,9 @@ test_create(void)
 	tcase_add_test(tc, test_parse_format_ipv6);
 	tcase_add_test(tc, test_parse_format_ipv4_mapped_ipv6);
 	tcase_add_test(tc, test_get_addr_err);
+	tcase_add_test(tc, test_get_addrs_single);
+	tcase_add_test(tc, test_get_addrs_multi);
+	tcase_add_test(tc, test_get_addrs_err);
 	tcase_add_test(tc, test_ascii_tolower);
 
 	return tc;

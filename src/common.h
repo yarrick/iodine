@@ -64,6 +64,8 @@ char *format_inaddr(struct in_addr *addr);
 char *format_addr(struct net_addr *addr);
 int get_addr(char *host, int port, int addr_family, int flags,
              struct net_addr *out);
+int get_addrs(char *host, int port, int addr_family, int flags,
+              struct net_addr *out, int max_out);
 
 int build_netmask(int netbits, struct in_addr *addr);
 

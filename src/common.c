@@ -90,11 +90,21 @@ int
 get_addr(char *host, int port, int addr_family, int flags,
 	 struct net_addr *out)
 {
-	struct addrinfo hints, *addr;
+	int res = get_addrs(host, port, addr_family, flags, out, 1);
+	if (res < 0)
+		return res;
+	return 0;
+}
+
+int
+get_addrs(char *host, int port, int addr_family, int flags,
+	 struct net_addr *out, int max_out)
+{
+	struct addrinfo hints, *addr, *a;
 	int res;
 	char portnum[8];
 
-	if (out == NULL) {
+	if (out == NULL || max_out < 1) {
 		return -1;
 	}
 
@@ -112,11 +122,17 @@ get_addr(char *host, int port, int addr_family, int flags,
 		return -1;
 	}
 
-	/* Grab first result */
-	memcpy(&out->addr, addr->ai_addr, addr->ai_addrlen);
-	out->addrlen = addr->ai_addrlen;
+	res = 0;
+	a = addr;
+	while (a && res < max_out) {
+		memcpy(&out->addr, a->ai_addr, a->ai_addrlen);
+		out->addrlen = a->ai_addrlen;
+		a = a->ai_next;
+		res++;
+		out++;
+	}
 	freeaddrinfo(addr);
-	return 0;
+	return res;
 }
 
 int
