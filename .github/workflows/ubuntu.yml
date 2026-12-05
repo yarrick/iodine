@@ -76,7 +76,7 @@ jobs:
           done
         done
 
-  build-android:
+  build-cross:
 
     runs-on: ubuntu-latest
 
@@ -85,40 +85,29 @@ jobs:
     - name: apt update
       run: sudo apt update
     - name: install deps
-      run: sudo apt install meson ninja-build
-    - name: meson setup
+      run: sudo apt install -y meson ninja-build mingw-w64 mingw-w64-tools libz-mingw-w64-dev
+    - name: meson setup android
       run: >-
         meson setup build-android
         --cross-file .github/ubuntu-android-aarch64.ini
         --prefix=/ -Dbindir=bin -Dsbindir=bin -Ddocdir=doc -Dstrip=true -Dwerror=true
-    - name: build
+    - name: build android
       working-directory: build-android
       run: ninja
-    - name: package
+    - name: package android
       working-directory: build-android
       run: ninja package
-    - name: upload package
+    - name: upload android package
       uses: actions/upload-artifact@v7
       with:
         path: build-android/iodine-*.zip
         archive: false
-
-  build-windows:
-
-    runs-on: ubuntu-latest
-
-    steps:
-    - uses: actions/checkout@v7
-    - name: apt update
-      run: sudo apt update
-    - name: install deps
-      run: sudo apt install meson ninja-build mingw-w64 mingw-w64-tools libz-mingw-w64-dev
-    - name: meson setup
+    - name: meson setup windows
       run: >-
         meson setup build-windows
         --cross-file .github/mingw-windows-x86_64.ini
         --prefix=/ -Dbindir=bin -Dsbindir=bin -Ddocdir=doc -Dstrip=true -Dwerror=true
-    - name: build
+    - name: build windows
       working-directory: build-windows
       run: ninja
 

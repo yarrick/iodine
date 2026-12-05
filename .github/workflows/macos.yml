@@ -45,36 +45,27 @@ jobs:
       working-directory: build
       run: ninja test_server
 
-  build-android:
+  build-cross:
 
     runs-on: macos-latest
 
     steps:
     - uses: actions/checkout@v7
     - name: install deps
-      run: brew install meson
-    - name: meson setup
+      run: brew install meson mingw-w64
+    - name: meson setup android
       run: >-
         meson setup build-android
         --cross-file .github/macos-android-aarch64.ini
         --prefix=/ -Dbindir=bin -Dsbindir=bin -Ddocdir=doc -Dstrip=true -Dwerror=true
-    - name: build
+    - name: build android
       working-directory: build-android
       run: ninja
-
-  build-windows:
-
-    runs-on: macos-latest
-
-    steps:
-    - uses: actions/checkout@v7
-    - name: install deps
-      run: brew install check meson mingw-w64
-    - name: meson setup
+    - name: meson setup windows
       run: >-
         meson setup build-windows
         --cross-file .github/mingw-windows-x86_64.ini
         --prefix=/ -Dbindir=bin -Dsbindir=bin -Ddocdir=doc -Dstrip=true -Dwerror=true
-    - name: build
+    - name: build windows
       working-directory: build-windows
       run: ninja
