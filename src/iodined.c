@@ -487,8 +487,7 @@ main(int argc, char **argv)
 			goto cleanup;
 		}
 		if ((addrfamily == AF_UNSPEC || addrfamily == AF_INET6) &&
-			/* Set IPv6 socket to V6ONLY */
-			(dns_fds.v6fd = open_udp_opt(&dns6addr, 1)) == INVALID_SOCK) {
+			(dns_fds.v6fd = open_udp(&dns6addr)) == INVALID_SOCK) {
 
 			retval = 1;
 			goto cleanup;

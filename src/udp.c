@@ -41,12 +41,6 @@ static LPFN_WSARECVMSG wsa_recvmsg = NULL;
 #include "udp.h"
 
 sock_t
-open_udp(struct net_addr *addr)
-{
-	return open_udp_opt(addr, -1);
-}
-
-sock_t
 open_udp_client(int addr_family)
 {
 	int flag;
@@ -60,6 +54,7 @@ open_udp_client(int addr_family)
 	sock_set_close_on_exec(fd);
 
 	if (addr_family == AF_INET6) {
+		setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, (const void*) &flag, sizeof(flag));
 #ifdef IPV6_RECVPKTINFO
 		setsockopt(fd, IPPROTO_IPV6, IPV6_RECVPKTINFO, (const void*) &flag, sizeof(flag));
 #endif
@@ -93,7 +88,7 @@ open_udp_client(int addr_family)
 }
 
 sock_t
-open_udp_opt(struct net_addr *addr, int v6only)
+open_udp(struct net_addr *addr)
 {
 	struct sockaddr_storage *sockaddr = &addr->addr;
 	int flag;
@@ -108,10 +103,6 @@ open_udp_opt(struct net_addr *addr, int v6only)
 	setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, (const void*) &flag, sizeof(flag));
 #endif
 	setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (const void*) &flag, sizeof(flag));
-
-	if (sockaddr->ss_family == AF_INET6 && v6only >= 0) {
-		setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, (const void*) &v6only, sizeof(v6only));
-	}
 
 	if (bind(fd, (struct sockaddr*) sockaddr, addr->addrlen) < 0)
 		err(1, "bind() to %s", format_addr(addr));
