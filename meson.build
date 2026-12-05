@@ -5,6 +5,7 @@ project(
     'buildtype=release',
     'c_std=c11',
     'warning_level=3',
+    'zlib:default_library=static',
   ],
   license: 'ISC',
   meson_version: '>=0.64.0',
@@ -35,7 +36,13 @@ if docdir == ''
         docdir = get_option('datadir') / 'doc' / 'iodine'
 endif
 
-zlib = dependency('zlib', default_options: ['default_library=static'])
+if host_machine.system() == 'windows'
+  static_z = cc.find_library('z', static: true, required: false)
+  if not static_z.found()
+    subproject('zlib')
+  endif
+endif
+zlib = dependency('zlib', static: host_machine.system() == 'windows')
 commondeps = []
 serverdeps = []
 package_deps = []
@@ -77,21 +84,6 @@ elif host_machine.system() == 'windows'
   commondeps += cc.find_library('ws2_32')
   commondeps += cc.find_library('iphlpapi')
   target_dir = get_option('bindir')
-
-  zlib_dll = zlib.get_variable(pkgconfig: 'sharedlibdir',
-                               default_value: '') / 'zlib1.dll'
-  if not fs.exists(zlib_dll)
-    zlib_dll = zlib.get_variable(pkgconfig: 'exec_prefix',
-                                 default_value: '') / 'bin' / 'zlib1.dll'
-  endif
-  if fs.exists(zlib_dll)
-    package_deps += fs.copyfile(
-      zlib_dll,
-      install: true,
-      install_dir: target_dir,
-      install_tag: 'runtime',
-    )
-  endif
 endif
 add_project_arguments(header_args, language: 'c')
 

@@ -78,9 +78,6 @@ run_target('tun_bench',
   depends: bench_deps,
 )
 test_server_deps = [thin_server]
-if host_machine.system() == 'windows' and fs.exists(zlib_dll)
-  test_server_deps += fs.copyfile(zlib_dll)
-endif
 py3_dns = import('python').find_installation(modules: ['dns'], required: false)
 if meson.can_run_host_binaries() and py3_dns.found()
   test('server',
