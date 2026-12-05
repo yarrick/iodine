@@ -70,7 +70,10 @@ if host_machine.system() == 'windows'
 
   zdir = zlib.get_variable(pkgconfig: 'exec_prefix', default_value: '')
   if zdir != ''
-    zlib_dll = zdir / 'bin' / 'zlib1.dll'
+    zlib_dll = zdir / 'bin' / 'libz-1.dll'
+    if not fs.exists(zlib_dll)
+      zlib_dll = zdir / 'bin' / 'zlib1.dll'
+    endif
     if fs.exists(zlib_dll)
       package_deps += fs.copyfile(
         zlib_dll,
