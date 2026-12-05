@@ -1970,60 +1970,61 @@ client_handshake(sock_t dns_fd, int raw_mode, int autodetect_frag_size, int frag
 	if (raw_mode && handshake_raw_address(dns_fd) && handshake_raw_udp(dns_fd, seed)) {
 		conn = CONN_RAW_UDP;
 		selecttimeout = 20;
-	} else {
-		if (raw_mode == 0) {
-			ui_log("Skipping raw mode\n");
-		}
-
-		use_edns0 = true;
-		if (handshake_downenc_check(dns_fd, NULL, 3, 1, "EDNS0 support") && running) {
-			ui_log("Using EDNS0 extension\n");
-		} else if (!running) {
-			return -1;
-		} else {
-			ui_log("DNS relay does not support EDNS0 extension\n");
-			use_edns0 = false;
-		}
-
-		upcodec = handshake_upenc_autodetect(dns_fd);
-		if (!running)
-			return -1;
-
-		if (upcodec) {
-			handshake_switch_codec(dns_fd, upcodec);
-		}
-		if (!running)
-			return -1;
-
-		if (!downenc) {
-			downenc = handshake_downenc_autodetect(dns_fd);
-		}
-		if (!running)
-			return -1;
-
-		if (downenc) {
-			handshake_switch_downenc(dns_fd);
-		}
-		if (!running)
-			return -1;
-
-		if (lazymode) {
-			handshake_try_lazy(dns_fd);
-		}
-		if (!running)
-			return -1;
-
-		if (autodetect_frag_size) {
-			fragsize = handshake_autoprobe_fragsize(dns_fd);
-			if (!fragsize) {
-				return 1;
-			}
-		}
-
-		handshake_set_fragsize(dns_fd, fragsize);
-		if (!running)
-			return -1;
+		return 0;
 	}
+
+	if (raw_mode == 0) {
+		ui_log("Skipping raw mode\n");
+	}
+
+	use_edns0 = true;
+	if (handshake_downenc_check(dns_fd, NULL, 3, 1, "EDNS0 support") && running) {
+		ui_log("Using EDNS0 extension\n");
+	} else if (!running) {
+		return -1;
+	} else {
+		ui_log("DNS relay does not support EDNS0 extension\n");
+		use_edns0 = false;
+	}
+
+	upcodec = handshake_upenc_autodetect(dns_fd);
+	if (!running)
+		return -1;
+
+	if (upcodec) {
+		handshake_switch_codec(dns_fd, upcodec);
+	}
+	if (!running)
+		return -1;
+
+	if (!downenc) {
+		downenc = handshake_downenc_autodetect(dns_fd);
+	}
+	if (!running)
+		return -1;
+
+	if (downenc) {
+		handshake_switch_downenc(dns_fd);
+	}
+	if (!running)
+		return -1;
+
+	if (lazymode) {
+		handshake_try_lazy(dns_fd);
+	}
+	if (!running)
+		return -1;
+
+	if (autodetect_frag_size) {
+		fragsize = handshake_autoprobe_fragsize(dns_fd);
+		if (!fragsize) {
+			return 1;
+		}
+	}
+
+	handshake_set_fragsize(dns_fd, fragsize);
+	if (!running)
+		return -1;
 
 	return 0;
 }
