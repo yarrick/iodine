@@ -19,10 +19,11 @@ jobs:
       uses: vmactions/hurd-vm@v1
       with:
         prepare: |
-          apt-get update
-          apt-get install -y \
+          apt-get update -o Acquire::Retries=5
+          apt-get install -y --no-install-recommends \
+            -o Acquire::Retries=5 \
+            -o Acquire::http::Pipeline-Depth=0 \
             check \
-            gcc \
             git \
             meson \
             ninja-build \
