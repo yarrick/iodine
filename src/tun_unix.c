@@ -44,7 +44,7 @@
 #include <netinet/ip.h>
 #endif
 
-#if !defined(OS_LINUX) && !defined(OS_HAIKU)
+#if !defined(OS_LINUX) && !defined(OS_HAIKU) && !defined(OS_GNU)
 #include <sys/sockio.h>
 #include <net/route.h>
 #include <net/if_dl.h>
@@ -354,7 +354,7 @@ read_tun(sock_t tun_fd, char *buf, size_t len)
 	}
 }
 
-#if !defined(OS_LINUX) && !defined(OS_HAIKU)
+#if !defined(OS_LINUX) && !defined(OS_HAIKU) && !defined(OS_GNU)
 static int
 tun_add_route(struct sockaddr_in *localaddr, struct sockaddr_in *maskaddr)
 {
@@ -426,7 +426,7 @@ tun_setip(const struct in_addr *ip, const struct in_addr *peer_ip, int netbits)
 {
 	int sock;
 	struct sockaddr_in localaddr, peeraddr, maskaddr;
-#ifdef OS_LINUX
+#if defined(OS_LINUX) || defined(OS_GNU)
 	struct ifreq ifr;
 #elif defined(OS_HAIKU)
 	char cmd[512];
@@ -479,7 +479,7 @@ tun_setip(const struct in_addr *ip, const struct in_addr *peer_ip, int netbits)
 		return 1;
 	}
 
-#ifdef OS_LINUX
+#if defined(OS_LINUX) || defined(OS_GNU)
 	memset(&ifr, 0, sizeof(ifr));
 	strlcpy(ifr.ifr_name, if_name, IFNAMSIZ);
 

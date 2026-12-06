@@ -14,6 +14,7 @@ tunmap = {
     'darwin':		'utun5',
     'dragonfly':	'tun0',
     'freebsd':		'tun0',
+    'gnu':		'tun0',
     'haiku':		'tun/0',
     'linux':		'dns0',
     'netbsd':		'tun0',

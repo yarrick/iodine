@@ -68,6 +68,8 @@ elif host_machine.system() == 'android'
 elif host_machine.system() == 'darwin'
   add_project_arguments('-D__APPLE_USE_RFC_3542', language: 'c')
   add_project_arguments('-DBIND_8_COMPAT', language: 'c')
+elif host_machine.system() == 'gnu'
+  header_args = ['-D_GNU_SOURCE']
 elif host_machine.system() == 'haiku'
   header_args = ['-D_BSD_SOURCE']
   commondeps += cc.find_library('network')

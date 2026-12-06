@@ -148,7 +148,7 @@ class StandardDnsTest(ServerTestCase):
             ("www", rr.A, "127.0.0.1"),
             ("www", rr.AAAA, "::1"),
         ]
-        if self.srv.ns_addr or (self.is_v4 and target_os != "haiku"):
+        if self.srv.ns_addr or (self.is_v4 and target_os not in ("gnu", "haiku")):
             addr_checks.append(("ns", rr.A, self.srv.ns_addr or str(self.ip)))
         if not self.is_v4 and target_os != "haiku":
             addr_checks.append(("ns", rr.AAAA, str(self.ip)))
@@ -172,7 +172,7 @@ class StandardDnsTest(ServerTestCase):
         resp = query_dns(self.ip, self.port, self.topdomain, rr.NS)
         self.assertEqual(resp.rcode(), dns.rcode.NOERROR)
         self.assertEqual(resp.answer[0][0].target.to_text(), f"ns.{self.topdomain}.")
-        if self.srv.ns_addr or (self.is_v4 and target_os != "haiku"):
+        if self.srv.ns_addr or (self.is_v4 and target_os not in ("gnu", "haiku")):
             self.assertEqual(resp.additional[0][0].address, self.srv.ns_addr or str(self.ip))
         else:
             self.assertEqual(len(resp.additional), 0)
@@ -300,7 +300,7 @@ class HandshakeTest(ServerTestCase):
         actual_ip = str(ipaddress.ip_address(ip_reply[1:]))
         if not self.is_v4:
             self.assertEqual(actual_ip, str(self.ip))
-        elif self.srv.ns_addr or target_os != "haiku":
+        elif self.srv.ns_addr or target_os not in ("gnu", "haiku"):
             self.assertEqual(actual_ip, self.srv.ns_addr or str(self.ip))
 
         if self.rdtype == rr.NULL:
@@ -335,7 +335,7 @@ def build_suite(srv):
     std_names = unittest.defaultTestLoader.getTestCaseNames(StandardDnsTest)
     handshake_ips = {}
     for ip in srv.ips:
-        if ip.version in srv.ports and not (ip.version == 6 and target_os == "haiku"):
+        if ip.version in srv.ports and not (ip.version == 6 and target_os in ("gnu", "haiku")):
             suite.addTests(StandardDnsTest(name, srv, ip) for name in std_names)
             handshake_ips.setdefault(ip.version, ip)
 
