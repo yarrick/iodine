@@ -1,0 +1,40 @@
+name: hurd
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+permissions:
+    contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: make
+      uses: vmactions/hurd-vm@v1
+      with:
+        prepare: |
+          apt-get update
+          apt-get install -y \
+            check \
+            gcc \
+            git \
+            meson \
+            ninja-build \
+            pkgconf \
+            python3-dnspython \
+            zlib1g-dev
+        run: |
+          git config --global --add safe.directory /home/runner/work/iodine/iodine
+          meson setup build
+          cd build
+          ninja
+          ./iodine -v
+          ./iodined -v
+          ninja test
+          ninja test_server
