@@ -19,6 +19,7 @@ jobs:
       uses: vmactions/hurd-vm@v1
       with:
         prepare: |
+          sed -i 's|snapshot.debian.org/archive/debian-ports/[^ ]*|deb.debian.org/debian-ports|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
           apt-get update -o Acquire::Retries=5
           apt-get install -y --no-install-recommends \
             -o Acquire::Retries=5 \
