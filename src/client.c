@@ -471,7 +471,7 @@ read_dns(sock_t dns_fd, char *buf, int buflen, struct dns_msg *q)
 		/* useless packet */
 		return rv;
 
-	rv = dns_decode_answer(buf, buflen, q, data, rv);
+	rv = dns_decode_answer(buf, buflen, q, do_qtype, data, rv);
 	if (rv <= 0)
 		return rv;
 
@@ -517,7 +517,7 @@ handshake_waitdns(sock_t dns_fd, char *buf, int buflen, char cmd, int timeout)
 		rv = read_dns(dns_fd, buf, buflen - 1, &q);
 		command = ascii_tolower(q.name[0]);
 
-		if (q.id != chunkid || command != cmd) {
+		if (q.id != chunkid || command != cmd || q.type != do_qtype) {
 #if 0
 			ui_log("Ignoring unfitting reply id %d starting with '%c'\n", q.id, q.name[0]);
 #endif

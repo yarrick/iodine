@@ -31,6 +31,7 @@ master:
 	  * Added pledge(2) on OpenBSD (with 'stdio inet' promises).
 	  * Added landlock(7) on Linux, disallowing filesystem and TCP usage.
 	  * Added optional libseccomp support on Linux to block unused syscalls.
+	  * Client verifies query type before parsing DNS reply records.
 	- Build and packaging updates
 	  * Added meson option for setting max number of users, and for
 	    controlling if unit tests should be built (default is auto).

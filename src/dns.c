@@ -522,6 +522,7 @@ dns_decode_query(struct dns_msg *q, char *packet, size_t packetlen)
 
 int
 dns_decode_answer(char *buf, size_t buflen, struct dns_msg *q,
+                  unsigned short expected_type,
                   char *packet, size_t packetlen)
 {
 	/* For repeated SRV/MX names, we support
@@ -541,6 +542,9 @@ dns_decode_answer(char *buf, size_t buflen, struct dns_msg *q,
 
 	if (decode_question(q, QR_ANSWER, packet, packetlen, &data) <= 0)
 		return -1;
+
+	if (expected_type != T_UNSET && q->type != expected_type)
+		return 0;
 
 	header = (HEADER*)packet;
 	pktend = packet + packetlen;

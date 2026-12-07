@@ -70,6 +70,7 @@ unsigned short dns_get_id(char *packet, size_t packetlen);
 
 int dns_decode_query(struct dns_msg *q, char *packet, size_t packetlen);
 int dns_decode_answer(char *buf, size_t buflen, struct dns_msg *q,
+                      unsigned short expected_type,
                       char *packet, size_t packetlen);
 
 #endif /* _DNS_H_ */

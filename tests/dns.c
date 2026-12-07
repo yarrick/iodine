@@ -172,7 +172,12 @@ START_TEST(test_decode_response)
 	len = sizeof(buf);
 	memset(&buf, 0, sizeof(buf));
 
-	ret = dns_decode_answer(buf, len, &q, answer_packet, sizeof(answer_packet)-1);
+	ret = dns_decode_answer(buf, len, &q, T_MX, answer_packet, sizeof(answer_packet)-1);
+	ck_assert_int_eq(ret, 0);
+	ck_assert_uint_eq(q.type, T_NULL);
+	ck_assert_uint_eq(q.rtype, 0);
+
+	ret = dns_decode_answer(buf, len, &q, T_NULL, answer_packet, sizeof(answer_packet)-1);
 	ck_assert_int_eq(ret, strlen(msgData));
 	ck_assert_str_eq(q.name, host);
 	ck_assert_uint_eq(q.type, T_NULL);
@@ -195,7 +200,7 @@ START_TEST(test_decode_response_with_high_trans_id)
 	len = sizeof(buf);
 	memset(&buf, 0, sizeof(buf));
 
-	ret = dns_decode_answer(buf, len, &q, answer_packet_high_trans_id, sizeof(answer_packet_high_trans_id)-1);
+	ret = dns_decode_answer(buf, len, &q, T_NULL, answer_packet_high_trans_id, sizeof(answer_packet_high_trans_id)-1);
 	ck_assert_int_eq(ret, strlen(msgData));
 	ck_assert_str_eq(msgData, buf);
 	ck_assert_int_eq(q.id, 0x8539);
@@ -218,7 +223,7 @@ START_TEST(test_decode_response_overflow_rlen)
 
 	memset(&q, 0, sizeof(q));
 	memset(&buf, 0, sizeof(buf));
-	ret = dns_decode_answer(buf, sizeof(buf), &q, packet, sizeof(packet) - 1);
+	ret = dns_decode_answer(buf, sizeof(buf), &q, T_NULL, packet, sizeof(packet) - 1);
 	ck_assert_msg(ret == 0,
 			"Overlong advertised rlen (0xFFFF) was not rejected: rv=%d",
 			ret);
@@ -268,7 +273,7 @@ START_TEST(test_decode_response_compressed_mx)
 			putshort(&p, 0xc00c);
 		}
 
-		ret = dns_decode_answer(out, sizeof(out), &q, packet, (size_t)(p - packet));
+		ret = dns_decode_answer(out, sizeof(out), &q, T_MX, packet, (size_t)(p - packet));
 		ck_assert_int_eq(ret, MIN(sizeof(packet) - 1, answers * 254));
 		ck_assert_uint_eq(q.rtype, T_MX);
 	}
@@ -325,7 +330,7 @@ START_TEST(test_decode_response_mx_plus_srv)
 		putshort(&p, 0xc00c);
 	}
 
-	ret = dns_decode_answer(out, sizeof(out), &q, packet, (size_t)(p - packet));
+	ret = dns_decode_answer(out, sizeof(out), &q, T_MX, packet, (size_t)(p - packet));
 	ck_assert_int_eq(ret, MIN(sizeof(packet) - 1, 2 * 254));
 	ck_assert_uint_eq(q.rtype, T_MX);
 }
@@ -364,7 +369,7 @@ START_TEST(test_encode_decode_raw_data)
 
 		memset(&reply, 0, sizeof(reply));
 		memset(out, '@', sizeof(out));
-		ret = dns_decode_answer(out, sizeof(out), &reply, packet, (size_t)pktlen);
+		ret = dns_decode_answer(out, sizeof(out), &reply, q.type, packet, (size_t)pktlen);
 
 		ck_assert_int_eq(ret, datalen);
 		ck_assert_uint_eq(reply.id, q.id);
@@ -438,7 +443,7 @@ START_TEST(test_encode_decode_wrapped_data)
 
 			memset(&reply, 0, sizeof(reply));
 			memset(out, '@', sizeof(out));
-			ret = dns_decode_answer(out, sizeof(out), &reply,
+			ret = dns_decode_answer(out, sizeof(out), &reply, q.type,
 					packet, (size_t)pktlen);
 			ck_assert_int_gt(ret, 0);
 
@@ -555,7 +560,7 @@ START_TEST(test_encode_a_response)
 
 	memset(&reply, 0, sizeof(reply));
 	memset(&out, '@', sizeof(out));
-	ret = dns_decode_answer((char *)&out, sizeof(out), &reply, buf, expected_len);
+	ret = dns_decode_answer((char *)&out, sizeof(out), &reply, T_A, buf, expected_len);
 	ck_assert_int_eq(ret, sizeof(out));
 	ck_assert_uint_eq(reply.id, q.id);
 	ck_assert_str_eq(reply.name, q.name);
@@ -611,7 +616,7 @@ START_TEST(test_encode_aaaa_response)
 
 	memset(&reply, 0, sizeof(reply));
 	memset(&out, '@', sizeof(out));
-	ret = dns_decode_answer((char *)&out, sizeof(out), &reply, buf, expected_len);
+	ret = dns_decode_answer((char *)&out, sizeof(out), &reply, T_AAAA, buf, expected_len);
 	ck_assert_int_eq(ret, sizeof(out));
 	ck_assert_uint_eq(reply.id, q.id);
 	ck_assert_str_eq(reply.name, q.name);
