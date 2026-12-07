@@ -520,7 +520,8 @@ main(int argc, char **argv)
 			retval = 1;
 			goto cleanup;
 		}
-		if ((bind_fd = open_udp_from_host(NULL, 0, AF_INET, 0)) == INVALID_SOCK) {
+		if ((bind_fd = open_udp_client(AF_INET)) == INVALID_SOCK) {
+			warn("socket");
 			retval = 1;
 			goto cleanup;
 		}

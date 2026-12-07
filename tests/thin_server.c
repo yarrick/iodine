@@ -157,7 +157,7 @@ main(int argc, char **argv)
 			ui_log("Failed to resolve bind address\n");
 			return 1;
 		}
-		bind_fd = open_udp_from_host(NULL, 0, AF_INET, 0);
+		bind_fd = open_udp_client(AF_INET);
 		if (bind_fd == INVALID_SOCK) {
 			ui_log("Failed to open bind UDP socket\n");
 			return 1;
