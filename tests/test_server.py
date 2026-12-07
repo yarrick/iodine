@@ -31,6 +31,11 @@ args = parser.parse_args()
 
 binary, target_os, offline = args.thin_server, args.os.lower(), args.offline
 
+BROKEN_IPPKTINFO = {"gnu", "haiku"}
+BROKEN_IPV6 = {"haiku"}
+broken_ippktinfo = target_os in BROKEN_IPPKTINFO
+broken_ipv6 = target_os in BROKEN_IPV6
+
 
 def b32_encode(data):
     return base64.b32encode(data).decode("ascii").rstrip("=").translate(_B32_ENC_TRANS)
@@ -148,9 +153,9 @@ class StandardDnsTest(ServerTestCase):
             ("www", rr.A, "127.0.0.1"),
             ("www", rr.AAAA, "::1"),
         ]
-        if self.srv.ns_addr or (self.is_v4 and target_os not in ("gnu", "haiku")):
+        if self.srv.ns_addr or (self.is_v4 and not broken_ippktinfo):
             addr_checks.append(("ns", rr.A, self.srv.ns_addr or str(self.ip)))
-        if not self.is_v4 and target_os != "haiku":
+        if not self.is_v4 and not broken_ippktinfo:
             addr_checks.append(("ns", rr.AAAA, str(self.ip)))
         for sub, rdtype, expected in addr_checks:
             resp = query_dns(self.ip, self.port, f"{sub}.{self.topdomain}", rdtype)
@@ -172,7 +177,7 @@ class StandardDnsTest(ServerTestCase):
         resp = query_dns(self.ip, self.port, self.topdomain, rr.NS)
         self.assertEqual(resp.rcode(), dns.rcode.NOERROR)
         self.assertEqual(resp.answer[0][0].target.to_text(), f"ns.{self.topdomain}.")
-        if self.srv.ns_addr or (self.is_v4 and target_os not in ("gnu", "haiku")):
+        if self.srv.ns_addr or (self.is_v4 and not broken_ippktinfo):
             self.assertEqual(resp.additional[0][0].address, self.srv.ns_addr or str(self.ip))
         else:
             self.assertEqual(len(resp.additional), 0)
@@ -299,8 +304,9 @@ class HandshakeTest(ServerTestCase):
         self.assertEqual(ip_reply[:1], b"I")
         actual_ip = str(ipaddress.ip_address(ip_reply[1:]))
         if not self.is_v4:
-            self.assertEqual(actual_ip, str(self.ip))
-        elif self.srv.ns_addr or target_os not in ("gnu", "haiku"):
+            if not broken_ippktinfo:
+                self.assertEqual(actual_ip, str(self.ip))
+        elif self.srv.ns_addr or not broken_ippktinfo:
             self.assertEqual(actual_ip, self.srv.ns_addr or str(self.ip))
 
         if self.rdtype == rr.NULL:
@@ -335,7 +341,7 @@ def build_suite(srv):
     std_names = unittest.defaultTestLoader.getTestCaseNames(StandardDnsTest)
     handshake_ips = {}
     for ip in srv.ips:
-        if ip.version in srv.ports and not (ip.version == 6 and target_os in ("gnu", "haiku")):
+        if ip.version in srv.ports and not (ip.version == 6 and broken_ipv6):
             suite.addTests(StandardDnsTest(name, srv, ip) for name in std_names)
             handshake_ips.setdefault(ip.version, ip)
 
