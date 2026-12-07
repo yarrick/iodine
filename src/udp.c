@@ -92,17 +92,24 @@ open_udp(struct net_addr *addr)
 {
 	struct sockaddr_storage *sockaddr = &addr->addr;
 	int flag;
+	int port;
 	sock_t fd;
 
 	if ((fd = open_udp_client(sockaddr->ss_family)) == INVALID_SOCK) {
 		err(1, "socket");
 	}
 
-	flag = 1;
+	port = (sockaddr->ss_family == AF_INET6)
+		? ((struct sockaddr_in6 *) sockaddr)->sin6_port
+		: ((struct sockaddr_in *) sockaddr)->sin_port;
+
+	if (port != 0) {
+		flag = 1;
 #if HAVE_SO_REUSEPORT
-	setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, (const void*) &flag, sizeof(flag));
+		setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, (const void*) &flag, sizeof(flag));
 #endif
-	setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (const void*) &flag, sizeof(flag));
+		setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (const void*) &flag, sizeof(flag));
+	}
 
 	if (bind(fd, (struct sockaddr*) sockaddr, addr->addrlen) < 0)
 		err(1, "bind() to %s", format_addr(addr));
