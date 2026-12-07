@@ -9,6 +9,7 @@ master:
 	- Platform changes
 	  * Added Haiku support, tested on R1/beta 6.
 	  * Added DragonFly BSD support, tested on v6.4.2.
+	  * Fixed build and test failures on GNU Hurd.
 	  * Support for reading packet destination IP added on Windows.
 	  * Android API version bumped to 24 (7.0 release from 2016).
 	  * Windows localhost UDP port used for incoming tunnel packets
@@ -31,7 +32,7 @@ master:
 	  * Added pledge(2) on OpenBSD (with 'stdio inet' promises).
 	  * Added landlock(7) on Linux, disallowing filesystem and TCP usage.
 	  * Added optional libseccomp support on Linux to block unused syscalls.
-	  * Client verifies query type before parsing DNS reply records.
+	  * Client now verifies query type before parsing DNS reply records.
 	- Build and packaging updates
 	  * Added meson option for setting max number of users, and for
 	    controlling if unit tests should be built (default is auto).
