@@ -21,15 +21,15 @@ jobs:
         prepare: pkgman install -y meson check_devel
         run: |
           git config --global --add safe.directory /boot/home/runner/work/iodine/iodine
+          python3 -m ensurepip
+          python3 -m pip install ping3
+          python3 -m pip install dnspython
           meson setup build -Dwerror=true
           cd build
           ninja
           ./iodine -v
           ./iodined -v
           meson test -j 1
-          python3 -m ensurepip
-          python3 -m pip install ping3
           ifconfig tun/0 up
           ninja tun_bench
-          python3 -m pip install dnspython
           ninja test_server
