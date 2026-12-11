@@ -85,7 +85,11 @@ secure_random(void *buf, size_t len)
 #endif
 
 	{
-		int fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
+		int flags = O_RDONLY;
+#ifdef O_CLOEXEC
+		flags |= O_CLOEXEC;
+#endif
+		int fd = open("/dev/urandom", flags);
 		if (fd >= 0) {
 			while (len > 0) {
 				ssize_t r = read(fd, p, len);
