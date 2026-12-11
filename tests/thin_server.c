@@ -11,12 +11,12 @@
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
 #else
+#include <sys/socket.h>
 #include <arpa/inet.h>
 #include <ifaddrs.h>
 #include <net/if.h>
 #include <netdb.h>
 #include <netinet/in.h>
-#include <sys/socket.h>
 #endif
 
 #include "src/common.h"
