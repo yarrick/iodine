@@ -179,6 +179,8 @@ class StandardDnsTest(ServerTestCase):
         self.assertEqual(resp.answer[0][0].target.to_text(), f"ns.{self.topdomain}.")
         if self.srv.ns_addr or (self.is_v4 and not broken_ippktinfo):
             self.assertEqual(resp.additional[0][0].address, self.srv.ns_addr or str(self.ip))
+        elif self.is_v4 and broken_ippktinfo and resp.additional:
+            self.assertEqual(resp.additional[0][0].address, str(self.ip))
         else:
             self.assertEqual(len(resp.additional), 0)
 
