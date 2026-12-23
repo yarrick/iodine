@@ -44,6 +44,7 @@ master:
 	    (needs privileges and ping3 python module).
 	  * test_server which tests the external IP lookup, standard DNS
 	    response and version/login checks (needs dnspython module).
+	    A local-only version of this is included as part of unit tests.
 	  * fuzz_server for use with AFL++ or similar, with inputs
 	    provided in tests/fuzz/server_input.
 
