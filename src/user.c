@@ -241,26 +241,26 @@ user_qmem_matching(int userid, enum qmem_id qmid, struct qmem_entry *entry)
 }
 
 /* This will not check that user has passed login challenge */
-int
+bool
 check_user_and_ip(int userid, int check_ip, struct udp_addr *addr)
 {
 	if (userid < 0 || (unsigned int) userid >= usercount) {
-		return 1;
+		return false;
 	}
 	if (!users[userid].active) {
-		return 1;
+		return false;
 	}
 	if (users[userid].last_pkt + 60 < time(NULL)) {
-		return 1;
+		return false;
 	}
 
 	/* return early if IP checking is disabled */
 	if (!check_ip) {
-		return 0;
+		return true;
 	}
 
 	if (addr->remote.addr.ss_family != users[userid].host.addr.ss_family) {
-		return 1;
+		return false;
 	}
 	/* Check IPv4 */
 	if (addr->remote.addr.ss_family == AF_INET) {
@@ -268,7 +268,7 @@ check_user_and_ip(int userid, int check_ip, struct udp_addr *addr)
 
 		expected = (struct sockaddr_in *) &(users[userid].host.addr);
 		received = (struct sockaddr_in *) &addr->remote.addr;
-		return memcmp(&(expected->sin_addr), &(received->sin_addr), sizeof(struct in_addr));
+		return memcmp(&(expected->sin_addr), &(received->sin_addr), sizeof(struct in_addr)) == 0;
 	}
 	/* Check IPv6 */
 	if (addr->remote.addr.ss_family == AF_INET6) {
@@ -276,35 +276,30 @@ check_user_and_ip(int userid, int check_ip, struct udp_addr *addr)
 
 		expected = (struct sockaddr_in6 *) &(users[userid].host.addr);
 		received = (struct sockaddr_in6 *) &addr->remote.addr;
-		return memcmp(&(expected->sin6_addr), &(received->sin6_addr), sizeof(struct in6_addr));
+		return memcmp(&(expected->sin6_addr), &(received->sin6_addr), sizeof(struct in6_addr)) == 0;
 	}
 	/* Unknown address family */
-	return 1;
+	return false;
 }
 
 /* This checks that user has passed normal (non-raw) login challenge */
-int
+bool
 check_authenticated_user_and_ip(int userid, int check_ip, struct udp_addr *addr)
 {
-	int res = check_user_and_ip(userid, check_ip, addr);
-	if (res)
-		return res;
+	if (!check_user_and_ip(userid, check_ip, addr))
+		return false;
 
-	if (!users[userid].authenticated)
-		return 1;
-
-	return 0;
+	return users[userid].authenticated != 0;
 }
 
-int
+bool
 check_authenticated_user_and_ip_and_options(int userid, int check_ip, struct udp_addr *addr)
 {
-	int res = check_authenticated_user_and_ip(userid, check_ip, addr);
-	if (res || check_ip)
-		return res;
+	if (!check_authenticated_user_and_ip(userid, check_ip, addr))
+		return false;
 
-	if (users[userid].options_locked)
-		return 1;
+	if (check_ip)
+		return true;
 
-	return 0;
+	return !users[userid].options_locked;
 }

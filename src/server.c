@@ -636,7 +636,7 @@ handle_login_request(sock_t dns_fd, char *in, int domain_len, struct dns_msg *q)
 	/* Login phase, handle auth */
 	userid = unpacked[0];
 
-	if (check_user_and_ip(userid, check_ip, &q->address) != 0) {
+	if (!check_user_and_ip(userid, check_ip, &q->address)) {
 		write_dns(dns_fd, q, "BADIP", 5, &base32_ops);
 		syslog(LOG_WARNING, "dropped login request from user #%d from unexpected source %s",
 			userid, format_addr(&q->address.remote));
@@ -681,7 +681,7 @@ handle_ip_request(sock_t dns_fd, char *in, int domain_len, struct dns_msg *q)
 	(void)domain_len;
 
 	userid = b32_8to5(in[1]);
-	if (check_authenticated_user_and_ip(userid, check_ip, &q->address) != 0) {
+	if (!check_authenticated_user_and_ip(userid, check_ip, &q->address)) {
 		write_dns(dns_fd, q, "BADIP", 5, &base32_ops);
 		return; /* illegal id */
 	}
@@ -729,7 +729,7 @@ handle_upstream_codec_switch_request(sock_t dns_fd, char *in, int domain_len, st
 	}
 
 	userid = b32_8to5(in[1]);
-	if (check_authenticated_user_and_ip_and_options(userid, check_ip, &q->address) != 0) {
+	if (!check_authenticated_user_and_ip_and_options(userid, check_ip, &q->address)) {
 		write_dns(dns_fd, q, "BADIP", 5, &base32_ops);
 		return; /* illegal id */
 	}
@@ -756,7 +756,7 @@ handle_options_request(sock_t dns_fd, char *in, int domain_len, struct dns_msg *
 	}
 
 	userid = b32_8to5(in[1]);
-	if (check_authenticated_user_and_ip_and_options(userid, check_ip, &q->address) != 0) {
+	if (!check_authenticated_user_and_ip_and_options(userid, check_ip, &q->address)) {
 		write_dns(dns_fd, q, "BADIP", 5, &base32_ops);
 		return; /* illegal id */
 	}
@@ -830,7 +830,7 @@ handle_downstream_fragsize_probe_request(sock_t dns_fd, char *in, int domain_len
 
 	/* Downstream fragsize probe packet */
 	userid = (b32_8to5(in[1]) >> 1) & 15;
-	if (check_authenticated_user_and_ip(userid, check_ip, &q->address) != 0) {
+	if (!check_authenticated_user_and_ip(userid, check_ip, &q->address)) {
 		write_dns(dns_fd, q, "BADIP", 5, &base32_ops);
 		return; /* illegal id */
 	}
@@ -872,7 +872,7 @@ handle_downstream_fragsize_set_request(sock_t dns_fd, char *in, int domain_len, 
 
 	/* Downstream fragsize packet */
 	userid = unpacked[0];
-	if (check_authenticated_user_and_ip_and_options(userid, check_ip, &q->address) != 0) {
+	if (!check_authenticated_user_and_ip_and_options(userid, check_ip, &q->address)) {
 		write_dns(dns_fd, q, "BADIP", 5, &base32_ops);
 		return; /* illegal id */
 	}
@@ -990,7 +990,7 @@ handle_null_request(sock_t tun_fd, sock_t dns_fd, struct dnsfd *dns_fds, struct 
 
 		/* Ping packet, store userid */
 		userid = unpacked[0];
-		if (check_authenticated_user_and_ip(userid, check_ip, &q->address) != 0) {
+		if (!check_authenticated_user_and_ip(userid, check_ip, &q->address)) {
 			write_dns(dns_fd, q, "BADIP", 5, &base32_ops);
 			return; /* illegal id */
 		}
@@ -1067,7 +1067,7 @@ handle_null_request(sock_t tun_fd, sock_t dns_fd, struct dnsfd *dns_fds, struct 
 
 		userid = code;
 		/* Check user and sending ip number */
-		if (check_authenticated_user_and_ip(userid, check_ip, &q->address) != 0) {
+		if (!check_authenticated_user_and_ip(userid, check_ip, &q->address)) {
 			write_dns(dns_fd, q, "BADIP", 5, &base32_ops);
 			return; /* illegal id */
 		}
@@ -1648,7 +1648,7 @@ handle_raw_login(const char *packet, size_t len, struct udp_addr *addr, sock_t f
 	if (len < sizeof(myhash)) return;
 
 	/* Skip ip check since this is expected to come directly from client */
-	if (check_authenticated_user_and_ip(userid, /*check_ip=*/0, addr))
+	if (!check_authenticated_user_and_ip(userid, /*check_ip=*/0, addr))
 		return;
 
 	ui_debug(1, "IN   login raw, len %zu, from user %d\n", len, userid);
@@ -1682,7 +1682,7 @@ handle_raw_login(const char *packet, size_t len, struct udp_addr *addr, sock_t f
 static void
 handle_raw_data(const char *packet, size_t len, struct udp_addr *addr, struct dnsfd *dns_fds, sock_t tun_fd, int userid)
 {
-	if (check_authenticated_user_and_ip(userid, check_ip, addr) != 0) {
+	if (!check_authenticated_user_and_ip(userid, check_ip, addr)) {
 		return;
 	}
 	if (!users[userid].authenticated_raw) return;
@@ -1711,7 +1711,7 @@ handle_raw_ping(struct udp_addr *addr, sock_t dns_fd, int userid)
 		.userid = userid,
 	};
 
-	if (check_authenticated_user_and_ip(userid, check_ip, addr) != 0) {
+	if (!check_authenticated_user_and_ip(userid, check_ip, addr)) {
 		return;
 	}
 	if (!users[userid].authenticated_raw) return;
