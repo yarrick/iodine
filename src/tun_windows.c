@@ -37,6 +37,7 @@
 DWORD WINAPI tun_reader(LPVOID arg);
 struct tun_data {
 	WINTUN_SESSION_HANDLE session;
+	sock_t sock;
 	struct sockaddr_storage addr;
 	int addrlen;
 };
@@ -96,14 +97,13 @@ DWORD WINAPI
 tun_reader(LPVOID arg)
 {
 	struct tun_data *tun = arg;
-	sock_t sock = open_udp_client(AF_INET);
 	HANDLE read_event = WintunGetReadWaitEvent(tun->session);
 
 	while(TRUE) {
 		DWORD packet_size;
 		BYTE *packet = WintunReceivePacket(tun->session, &packet_size);
 		if (packet) {
-			sendto(sock, (const char*)packet, packet_size, 0,
+			sendto(tun->sock, (const char*)packet, packet_size, 0,
 				(struct sockaddr*) &(tun->addr), tun->addrlen);
 			WintunReleaseReceivePacket(tun->session, packet);
 		} else {
@@ -168,14 +168,29 @@ open_tun(const char *tun_device)
 	/* Enable non-blocking mode for socket */
 	mode = 1;
 	if (ioctlsocket(tunfd, FIONBIO, &mode)) {
+		close_udp(tunfd);
 		return INVALID_SOCK;
 	}
 
-	data.session = session_handle;
-	data.addrlen = sizeof(data.addr);
-	if (getsockname(tunfd, (struct sockaddr *)&data.addr, &data.addrlen) < 0) {
+	struct sockaddr_storage reader_addr;
+	int reader_addrlen = sizeof(reader_addr);
+	sock_t readersock = open_udp_client(AF_INET);
+	if (readersock == INVALID_SOCK) {
+		close_udp(tunfd);
 		return INVALID_SOCK;
 	}
+	data.session = session_handle;
+	data.sock = readersock;
+	data.addrlen = sizeof(data.addr);
+	if (bind(readersock, (struct sockaddr *) &localsock.addr, localsock.addrlen) < 0 ||
+	    getsockname(tunfd, (struct sockaddr *) &data.addr, &data.addrlen) < 0 ||
+	    getsockname(readersock, (struct sockaddr *) &reader_addr, &reader_addrlen) < 0 ||
+	    connect(tunfd, (struct sockaddr *) &reader_addr, reader_addrlen) < 0) {
+		close_udp(readersock);
+		close_udp(tunfd);
+		return INVALID_SOCK;
+	}
+
 	CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)tun_reader, &data, 0, NULL);
 
 	return tunfd;
