@@ -71,7 +71,20 @@ read_udp(sock_t fd, char *packet, size_t packetlen, struct udp_addr *addr)
 
 	memset(addr, 0, sizeof(*addr));
 
-	if (fuzz_ipv6) {
+	if (fuzz_upstream) {
+		struct sockaddr_in *rem = (struct sockaddr_in *) &addr->remote.addr;
+		struct sockaddr_in *loc = (struct sockaddr_in *) &addr->local.addr;
+
+		rem->sin_family = AF_INET;
+		rem->sin_addr.s_addr = htonl(0x7f000001); /* 127.0.0.1 */
+		rem->sin_port = htons(5353);
+		addr->remote.addrlen = sizeof(*rem);
+
+		loc->sin_family = AF_INET;
+		loc->sin_addr.s_addr = htonl(0x7f000001); /* 127.0.0.1 */
+		loc->sin_port = htons(53000);
+		addr->local.addrlen = sizeof(*loc);
+	} else if (fuzz_ipv6) {
 		struct sockaddr_in6 *rem6 = (struct sockaddr_in6 *) &addr->remote.addr;
 		struct sockaddr_in6 *loc6 = (struct sockaddr_in6 *) &addr->local.addr;
 
