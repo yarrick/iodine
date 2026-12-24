@@ -309,6 +309,9 @@ tun_uses_header(void)
 int
 write_tun(sock_t tun_fd, char *data, size_t len)
 {
+	if (len < 4)
+		return 1;
+
 	if (!tun_uses_header()) {
 		data += 4;
 		len -= 4;

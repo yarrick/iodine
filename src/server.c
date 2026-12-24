@@ -428,7 +428,8 @@ tunnel_tun(sock_t tun_fd, struct dnsfd *dns_fds)
 	int userid;
 	int read;
 
-	if ((read = read_tun(tun_fd, in, sizeof(in))) <= 0)
+	read = read_tun(tun_fd, in, sizeof(in));
+	if (read <= 0 || (size_t)read < 4 + sizeof(struct ip))
 		return 0;
 
 	/* find target ip in packet, in is padded with 4 bytes TUN header */
@@ -1589,7 +1590,7 @@ handle_full_packet(sock_t tun_fd, struct dnsfd *dns_fds, int userid)
 	ret = uncompress((uint8_t*)out, &outlen,
 		   (uint8_t*)users[userid].inpacket.data, users[userid].inpacket.len);
 
-	if (ret == Z_OK) {
+	if (ret == Z_OK && outlen >= 4 + sizeof(struct ip)) {
 		struct ip *hdr;
 
 		hdr = (struct ip*) (out + 4);

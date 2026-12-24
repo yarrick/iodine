@@ -447,7 +447,8 @@ tunnel_raw(sock_t tun_fd, sock_t dns_fd)
 	if (msg.cmd != RAW_HDR_CMD_DATA) return 0;
 
 	packetlen = sizeof(packet);
-	if (uncompress((uint8_t*)packet, &packetlen, (const uint8_t*) msg.data, msg.len) == Z_OK) {
+	if (uncompress((uint8_t*)packet, &packetlen, (const uint8_t*) msg.data, msg.len) == Z_OK &&
+	    packetlen >= 4) {
 		write_tun(tun_fd, packet, packetlen);
 	}
 
@@ -834,7 +835,8 @@ tunnel_dns(sock_t tun_fd, sock_t dns_fd)
 			/* Uncompress packet and send to tun */
 			/* RE-USES buf[] */
 			datalen = sizeof(buf);
-			if (uncompress((uint8_t*)buf, &datalen, (uint8_t*) inpkt.data, inpkt.len) == Z_OK) {
+			if (uncompress((uint8_t*)buf, &datalen, (uint8_t*) inpkt.data, inpkt.len) == Z_OK &&
+			    datalen >= 4) {
 				write_tun(tun_fd, buf, datalen);
 			}
 			inpkt.len = 0;
