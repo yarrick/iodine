@@ -66,6 +66,8 @@ init_users(unsigned int max_users, struct in_addr my_ip, int netbits)
 			ip.s_addr = ipstart.s_addr + htonl(i + skip + 1);
 		}
 		users[i].tun_ip = ip;
+		users[i].up_encoder = &base32_ops;
+		users[i].down_encoder = &base32_ops;
 		users[i].authenticated = 0;
 		users[i].authenticated_raw = 0;
 		users[i].options_locked = 0;

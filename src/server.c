@@ -503,7 +503,7 @@ send_version_response(sock_t fd, version_ack_t ack, uint32_t payload,
 	putlong(&writer, payload);
 	putbyte(&writer, userid);
 
-	write_dns(fd, q, out, sizeof(out), users[userid].down_encoder);
+	write_dns(fd, q, out, sizeof(out), &base32_ops);
 }
 
 static void

@@ -483,6 +483,8 @@ payload_wrap(char *buf, size_t buflen, const char *data, size_t *datalen,
 			*datalen = 0;
 			return 0;
 		}
+		if (!downenc)
+			downenc = &base32_ops;
 		/* TXT with codec prefix */
 		space = buflen - 2;
 		memset(buf, 0, buflen);
