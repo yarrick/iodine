@@ -196,7 +196,7 @@ putname(char **buf, size_t buflen, const char *host)
 	word = strtok_r(h, ".", &saveptr);
 	while (word) {
 		size_t word_len = strlen(word);
-		if (word_len > 63 || word_len > left) {
+		if (word_len > 63 || word_len + 2 > left) {
 			free(h);
 			return -1;
 		}

@@ -363,6 +363,32 @@ START_TEST(test_putname_toolong)
 }
 END_TEST
 
+START_TEST(test_putname_overflow)
+{
+	char buf[64];
+	char *b;
+	int ret;
+
+	/* Label length equals remaining space: left -= (word_len + 1) underflows
+	 * and allows all subsequent labels to be written past buflen. */
+	memset(buf, '@', sizeof(buf));
+	b = buf;
+	ret = putname(&b, 5, "abcde.fghij.klmno");
+	ck_assert_int_eq(ret, -1);
+	ck_assert_ptr_eq(b, buf);
+	ck_assert_int_eq(buf[5], '@');
+
+	/* Label + length byte fills buflen exactly, leaving no room for the
+	 * terminating NUL byte (would write 1 byte past buflen). */
+	memset(buf, '@', sizeof(buf));
+	b = buf;
+	ret = putname(&b, 6, "abcde");
+	ck_assert_int_eq(ret, -1);
+	ck_assert_ptr_eq(b, buf);
+	ck_assert_int_eq(buf[6], '@');
+}
+END_TEST
+
 
 TCase *
 test_create(void)
@@ -385,6 +411,7 @@ test_create(void)
 	tcase_add_test(tc, test_putname);
 	tcase_add_test(tc, test_putname_nodot);
 	tcase_add_test(tc, test_putname_toolong);
+	tcase_add_test(tc, test_putname_overflow);
 
 	return tc;
 }

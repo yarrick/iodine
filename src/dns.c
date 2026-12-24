@@ -183,8 +183,8 @@ dns_encode(char *buf, size_t buflen, struct dns_msg *q, qr_t qr,
 	case QR_QUERY:
 		header->qdcount = htons(1);
 
-		datalen = MIN(datalen, buflen - (p - buf));
-		putname(&p, datalen, data);
+		if (putname(&p, buflen - (p - buf), data) < 0)
+			return 0;
 
 		CHECKLEN(4);
 		putshort(&p, q->type);
