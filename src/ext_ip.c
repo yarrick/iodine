@@ -59,8 +59,14 @@ get_external_ip(struct in_addr *ip)
 	fd = open_udp_client(AF_INET);
 	if (fd == INVALID_SOCK) return 2;
 
+	if (connect(fd, (struct sockaddr *) &addr.addr, addr.addrlen) < 0) {
+		close_udp(fd);
+		return 3;
+	}
+
 	for (attempt = 0; attempt < 3; attempt++) {
 		char buf[64*1024];
+		struct dns_msg answer;
 		int buflen;
 
 		if (attempt)
@@ -68,18 +74,24 @@ get_external_ip(struct in_addr *ip)
 		secure_random(&query.id, sizeof(query.id));
 		buflen = sizeof(buf);
 		buflen = dns_encode(buf, buflen, &query, QR_QUERY, target, strlen(target));
-		if (buflen < 0) continue;
+		if (buflen <= 0) continue;
 
-		sendto(fd, buf, buflen, 0, (struct sockaddr*) &addr.addr, addr.addrlen);
+		if (send(fd, buf, buflen, 0) < 0) continue;
 
 		res = sock_select((1 + attempt) * 1000, NULL, fd);
 		if (res > 0) {
 			buflen = sizeof(buf);
 			buflen = recv(fd, buf, buflen, 0);
 			if (buflen > 0) {
+				memset(&answer, 0, sizeof(answer));
 				out_len = dns_decode_answer((char *)ip, sizeof(struct in_addr),
-							    &query, T_A, buf, buflen);
-				if (out_len > 0) break;
+							    &answer, T_A, buf, buflen);
+				if (out_len == sizeof(struct in_addr) &&
+				    answer.id == query.id &&
+				    answer.rtype == T_A) {
+					break;
+				}
+				out_len = 0;
 			}
 		}
 	}
