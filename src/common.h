@@ -27,6 +27,8 @@
 #include <netinet/in.h>
 #endif
 
+#include <stdbool.h>
+
 #ifndef MIN
 #define MIN(a,b) ((a)<(b)?(a):(b))
 #endif
@@ -66,6 +68,8 @@ int get_addr(char *host, int port, int addr_family, int flags,
              struct net_addr *out);
 int get_addrs(char *host, int port, int addr_family, int flags,
               struct net_addr *out, int max_out);
+bool net_addr_equal(const struct net_addr *a, const struct net_addr *b,
+                    bool check_port);
 
 int build_netmask(int netbits, struct in_addr *addr);
 

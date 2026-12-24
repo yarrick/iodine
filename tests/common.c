@@ -425,6 +425,33 @@ START_TEST(test_get_addrs_err)
 }
 END_TEST
 
+START_TEST(test_net_addr_equal)
+{
+	struct net_addr v4_a, v4_b, v4_port, v6_a, v6_b, v6_port, unspec;
+
+	ck_assert_int_eq(get_addr("127.0.0.1", 53, AF_INET, 0, &v4_a), 0);
+	ck_assert_int_eq(get_addr("127.0.0.2", 53, AF_INET, 0, &v4_b), 0);
+	ck_assert_int_eq(get_addr("127.0.0.1", 5353, AF_INET, 0, &v4_port), 0);
+	ck_assert_int_eq(get_addr("::1", 53, AF_INET6, 0, &v6_a), 0);
+	ck_assert_int_eq(get_addr("::2", 53, AF_INET6, 0, &v6_b), 0);
+	ck_assert_int_eq(get_addr("::1", 5353, AF_INET6, 0, &v6_port), 0);
+	memset(&unspec, 0, sizeof(unspec));
+
+	ck_assert(net_addr_equal(&v4_a, &v4_a, true));
+	ck_assert(!net_addr_equal(&v4_a, &v4_b, false));
+	ck_assert(net_addr_equal(&v4_a, &v4_port, false));
+	ck_assert(!net_addr_equal(&v4_a, &v4_port, true));
+
+	ck_assert(net_addr_equal(&v6_a, &v6_a, true));
+	ck_assert(!net_addr_equal(&v6_a, &v6_b, false));
+	ck_assert(net_addr_equal(&v6_a, &v6_port, false));
+	ck_assert(!net_addr_equal(&v6_a, &v6_port, true));
+
+	ck_assert(!net_addr_equal(&v4_a, &v6_a, false));
+	ck_assert(!net_addr_equal(&unspec, &unspec, false));
+}
+END_TEST
+
 START_TEST(test_ascii_tolower)
 {
     char *locale = setlocale(LC_CTYPE, "C");
@@ -457,6 +484,7 @@ test_create(void)
 	tcase_add_test(tc, test_get_addrs_single);
 	tcase_add_test(tc, test_get_addrs_multi);
 	tcase_add_test(tc, test_get_addrs_err);
+	tcase_add_test(tc, test_net_addr_equal);
 	tcase_add_test(tc, test_ascii_tolower);
 
 	return tc;

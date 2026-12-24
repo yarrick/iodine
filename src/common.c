@@ -135,6 +135,32 @@ get_addrs(char *host, int port, int addr_family, int flags,
 	return res;
 }
 
+bool
+net_addr_equal(const struct net_addr *a, const struct net_addr *b,
+	       bool check_port)
+{
+	if (a->addr.ss_family != b->addr.ss_family)
+		return false;
+
+	if (a->addr.ss_family == AF_INET) {
+		const struct sockaddr_in *sa = (const struct sockaddr_in *) &a->addr;
+		const struct sockaddr_in *sb = (const struct sockaddr_in *) &b->addr;
+		if (check_port && sa->sin_port != sb->sin_port)
+			return false;
+		return memcmp(&sa->sin_addr, &sb->sin_addr, sizeof(sa->sin_addr)) == 0;
+	}
+
+	if (a->addr.ss_family == AF_INET6) {
+		const struct sockaddr_in6 *sa = (const struct sockaddr_in6 *) &a->addr;
+		const struct sockaddr_in6 *sb = (const struct sockaddr_in6 *) &b->addr;
+		if (check_port && sa->sin6_port != sb->sin6_port)
+			return false;
+		return memcmp(&sa->sin6_addr, &sb->sin6_addr, sizeof(sa->sin6_addr)) == 0;
+	}
+
+	return false;
+}
+
 int
 build_netmask(int netbits, struct in_addr *addr)
 {

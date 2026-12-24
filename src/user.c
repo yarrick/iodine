@@ -259,27 +259,7 @@ check_user_and_ip(int userid, int check_ip, struct udp_addr *addr)
 		return true;
 	}
 
-	if (addr->remote.addr.ss_family != users[userid].host.addr.ss_family) {
-		return false;
-	}
-	/* Check IPv4 */
-	if (addr->remote.addr.ss_family == AF_INET) {
-		struct sockaddr_in *expected, *received;
-
-		expected = (struct sockaddr_in *) &(users[userid].host.addr);
-		received = (struct sockaddr_in *) &addr->remote.addr;
-		return memcmp(&(expected->sin_addr), &(received->sin_addr), sizeof(struct in_addr)) == 0;
-	}
-	/* Check IPv6 */
-	if (addr->remote.addr.ss_family == AF_INET6) {
-		struct sockaddr_in6 *expected, *received;
-
-		expected = (struct sockaddr_in6 *) &(users[userid].host.addr);
-		received = (struct sockaddr_in6 *) &addr->remote.addr;
-		return memcmp(&(expected->sin6_addr), &(received->sin6_addr), sizeof(struct in6_addr)) == 0;
-	}
-	/* Unknown address family */
-	return false;
+	return net_addr_equal(&addr->remote, &users[userid].host, false);
 }
 
 /* This checks that user has passed normal (non-raw) login challenge */
