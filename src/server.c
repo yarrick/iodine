@@ -1373,6 +1373,9 @@ tunnel_bind(sock_t bind_fd, struct dnsfd *dns_fds)
 	if (r <= 0)
 		return 0;
 
+	if (!net_addr_equal(&from.remote, &bind_addr, true))
+		return 0;
+
 	id = dns_get_id(packet, r);
 
 	ui_debug(2, "RX: Got response on query %u from local nameserver\n", id);
