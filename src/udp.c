@@ -182,6 +182,7 @@ read_udp(sock_t fd, char *packet, size_t packetlen, struct udp_addr *addr)
 	struct cmsghdr *cmsg;
 
 	memset(control, 0, sizeof(control));
+	memset(&addr->remote, 0, sizeof(addr->remote));
 #ifndef OS_WINDOWS
 	struct msghdr msg;
 	struct iovec iov;

@@ -436,6 +436,9 @@ tunnel_raw(sock_t tun_fd, sock_t dns_fd)
 		return -1;
 	}
 
+	if (!net_addr_equal(&addr.remote, &raw_serv.remote, true))
+		return 0;
+
 	if (!raw_decode(&msg, data, r)) return 0;
 	/* should be my user id */
 	if (msg.userid != userid) return 0;
