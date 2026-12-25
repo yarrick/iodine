@@ -1653,6 +1653,13 @@ handle_raw_login(const char *packet, size_t len, struct udp_addr *addr, sock_t f
 	/* Skip ip check since this is expected to come directly from client */
 	if (!check_authenticated_user_and_ip(userid, /*check_ip=*/0, addr))
 		return;
+	/* Don't accept if options have been selected */
+	if (users[userid].options_locked)
+		return;
+	/* If already logged in raw, require same IP */
+	if (users[userid].authenticated_raw && check_ip &&
+	    !net_addr_equal(&addr->remote, &users[userid].host, false))
+		return;
 
 	ui_debug(1, "IN   login raw, len %zu, from user %d\n", len, userid);
 
