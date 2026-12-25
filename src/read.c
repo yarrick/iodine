@@ -32,7 +32,7 @@ readname_loop(char *packet, int packetlen, char **src, char *dst, size_t length,
 	unsigned int len;
 	unsigned int sublen;
 	int offset;
-	char c = 0;
+	unsigned char c = 0;
 
 	if (loop <= 0)
 		return 0;
@@ -42,7 +42,7 @@ readname_loop(char *packet, int packetlen, char **src, char *dst, size_t length,
 	pktend = packet + packetlen;
 	d = dst;
 	while(s < pktend && *s && len < length - 2) {
-		c = *s++;
+		c = (unsigned char) *s++;
 		if (s >= pktend) {
 			break; /* label length byte is the last byte of the packet */
 		}
@@ -78,6 +78,9 @@ readname_loop(char *packet, int packetlen, char **src, char *dst, size_t length,
 			}
 			len += sublen;
 			goto end;
+		} else if (c & 0xc0) {
+			/* Invalid length */
+			break;
 		}
 
 		while(c && s < pktend && len < length - 1) {

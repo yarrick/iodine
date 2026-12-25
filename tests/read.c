@@ -306,6 +306,28 @@ START_TEST(test_read_name_ptr_out_of_range)
 }
 END_TEST
 
+START_TEST(test_read_name_invalid_label_type)
+{
+	/* RFC 1035 reserves label length prefixes 01xxxxxx (0x40..0x7f) and
+	 * 10xxxxxx (0x80..0xbf); both must be rejected by readname(). */
+	unsigned char p[256];
+	unsigned char *q = p + sizeof(HEADER);
+	char buf[256];
+	char *data;
+
+	memset(p, 'a', sizeof(p));
+	q[0] = 0x81;
+	q[1 + 0x81] = 0x00;
+	data = (char *) q;
+	ck_assert_int_eq(readname((char *) p, sizeof(p), &data, buf, sizeof(buf)), 0);
+
+	q[0] = 0x41;
+	q[1 + 0x41] = 0x00;
+	data = (char *) q;
+	ck_assert_int_eq(readname((char *) p, sizeof(p), &data, buf, sizeof(buf)), 0);
+}
+END_TEST
+
 START_TEST(test_putname)
 {
 	char out[] = "\x06" "BADGER\x06" "BADGER\x04" "KRYO\x02" "SE\x00";
@@ -408,6 +430,7 @@ test_create(void)
 	tcase_add_test(tc, test_read_name_truncated_label);
 	tcase_add_test(tc, test_read_name_ptr_at_packet_end);
 	tcase_add_test(tc, test_read_name_ptr_out_of_range);
+	tcase_add_test(tc, test_read_name_invalid_label_type);
 	tcase_add_test(tc, test_putname);
 	tcase_add_test(tc, test_putname_nodot);
 	tcase_add_test(tc, test_putname_toolong);
