@@ -411,14 +411,16 @@ dns_encode_soa(char *buf, size_t buflen, struct dns_msg *q, const char *zone, in
 	p = buf + sizeof(HEADER);
 
 	// Question section
-	putname(&p, buflen - (p - buf), q->name);
+	if (putname(&p, buflen - (p - buf), q->name) < 0)
+		return 0;
 	CHECKLEN(4);
 	putshort(&p, q->type);
 	putshort(&p, C_IN);
 
 	// Authority section (SOA)
+	if (putname(&p, buflen - (p - buf), zone) < 0)
+		return 0;
 	CHECKLEN(10);
-	putname(&p, buflen - (p - buf), zone); // zone name (owner of SOA)
 	putshort(&p, T_SOA);
 	putshort(&p, C_IN);
 	putlong(&p, 60); // TTL
@@ -428,11 +430,14 @@ dns_encode_soa(char *buf, size_t buflen, struct dns_msg *q, const char *zone, in
 
 	// Primary NS and responsible mailbox
 	snprintf(nsbuf, sizeof(nsbuf), "ns.%s", zone);
-	putname(&p, buflen - (p - buf), nsbuf);
+	if (putname(&p, buflen - (p - buf), nsbuf) < 0)
+		return 0;
 	snprintf(rnamebuf, sizeof(rnamebuf), "hostmaster.%s", zone);
-	putname(&p, buflen - (p - buf), rnamebuf);
+	if (putname(&p, buflen - (p - buf), rnamebuf) < 0)
+		return 0;
 
 	// SOA fields: serial, refresh, retry, expire, minimum
+	CHECKLEN(20);
 	putlong(&p, 1);		// serial
 	putlong(&p, 3600);	// refresh
 	putlong(&p, 1800);	// retry
