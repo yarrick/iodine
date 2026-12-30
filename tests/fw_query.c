@@ -32,13 +32,20 @@ START_TEST(test_fw_query_simple)
 	/* Test empty cache */
 	fw_query_get(0x848A, &qp);
 	ck_assert_ptr_null(qp);
+	fw_query_get(0, &qp);
+	ck_assert_ptr_null(qp);
 
 	fw_query_put(&q);
 
 	/* Test cache with one entry */
 	fw_query_get(0x848A, &qp);
+	ck_assert_ptr_nonnull(qp);
 	ck_assert_int_eq(qp->addr.remote.addrlen, q.addr.remote.addrlen);
 	ck_assert_int_eq(qp->id, q.id);
+
+	/* Entry is consumed after first match */
+	fw_query_get(0x848A, &qp);
+	ck_assert_ptr_null(qp);
 }
 END_TEST
 

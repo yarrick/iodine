@@ -28,11 +28,14 @@
 #include <sys/socket.h>
 #endif
 
+#include <stdbool.h>
+
 #define FW_QUERY_CACHE_SIZE 16
 
 struct fw_query {
 	struct udp_addr addr;
 	unsigned short id;
+	bool active;
 };
 
 void fw_query_init(void);

@@ -32,6 +32,7 @@ void
 fw_query_put(struct fw_query *fw_query)
 {
 	memcpy(&(fwq[fwq_ix]), fw_query, sizeof(struct fw_query));
+	fwq[fwq_ix].active = true;
 
 	++fwq_ix;
 	if (fwq_ix >= FW_QUERY_CACHE_SIZE)
@@ -45,7 +46,8 @@ fw_query_get(unsigned short query_id, struct fw_query **fw_query)
 
 	*fw_query = NULL;
 	for (i = 0; i < FW_QUERY_CACHE_SIZE; i++) {
-		if (fwq[i].id == query_id) {
+		if (fwq[i].id == query_id && fwq[i].active) {
+			fwq[i].active = false;
 			*fw_query = &(fwq[i]);
 			return;
 		}
