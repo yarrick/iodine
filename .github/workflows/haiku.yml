@@ -29,7 +29,7 @@ jobs:
           ninja
           ./iodine -v
           ./iodined -v
-          meson test -j 1
+          ninja test
           ifconfig tun/0 up
           ninja tun_bench
           ninja test_server

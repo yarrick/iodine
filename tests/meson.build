@@ -38,7 +38,6 @@ if libcheck.found()
         c_args: testargs + '-DSUITE_NAME="@0@"'.format(suite),
         link_args: test_link_args,
       ),
-      is_parallel: host_machine.system() != 'haiku',
     )
   endforeach
 endif
