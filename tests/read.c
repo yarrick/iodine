@@ -45,11 +45,13 @@ START_TEST(test_read_putshort)
 	for (i = 0; i < 65536; i++) {
 		p = (char*)&k;
 		putshort(&p, i);
-		ck_assert_int_eq(ntohs(k), i);
+		if (ntohs(k) != i)
+			ck_assert_int_eq(ntohs(k), i);
 
 		p = (char*)&k;
 		readshort(&p, &l);
-		ck_assert_int_eq(l, i);
+		if (l != i)
+			ck_assert_int_eq(l, i);
 	}
 }
 END_TEST
